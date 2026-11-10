@@ -1,53 +1,48 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { SharedModule } from './shared/shared.module';
+import { AuthInterceptor } from './services/auth.interceptor';
 
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
-import { ParticlesComponent } from './components/particles/particles.component';
-import { TimePortalComponent } from './components/time-portal/time-portal.component';
-import { DestinationCardComponent } from './components/destination-card/destination-card.component';
-import { RevealDirective } from './components/reveal.directive';
-import { TiltDirective } from './components/tilt.directive';
+import { ItineraryComponent } from './components/itinerary/itinerary.component';
+import { TourReviewsComponent } from './components/tour-reviews/tour-reviews.component';
 
 import { HomeComponent } from './pages/home/home.component';
-import { DestinationsComponent } from './pages/destinations/destinations.component';
-import { DestinationDetailComponent } from './pages/destination-detail/destination-detail.component';
+import { RegionsComponent } from './pages/regions/regions.component';
+import { RegionDetailComponent } from './pages/region-detail/region-detail.component';
+import { ToursComponent } from './pages/tours/tours.component';
+import { TourDetailComponent } from './pages/tour-detail/tour-detail.component';
+import { BookingComponent } from './pages/booking/booking.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ContactComponent } from './pages/contact/contact.component';
-import { BookingComponent } from './pages/booking/booking.component';
+import { PolicyComponent } from './pages/policy/policy.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavbarComponent,
     FooterComponent,
-    ParticlesComponent,
-    TimePortalComponent,
-    DestinationCardComponent,
-    RevealDirective,
-    TiltDirective,
+    ItineraryComponent,
+    TourReviewsComponent,
     HomeComponent,
-    DestinationsComponent,
-    DestinationDetailComponent,
+    RegionsComponent,
+    RegionDetailComponent,
+    ToursComponent,
+    TourDetailComponent,
+    BookingComponent,
     AboutComponent,
     ContactComponent,
-    BookingComponent,
+    PolicyComponent,
+    NotFoundComponent,
   ],
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    HttpClientModule,
-    FormsModule,
-    ReactiveFormsModule,
-    AppRoutingModule,
-  ],
-  providers: [],
+  imports: [BrowserModule, HttpClientModule, SharedModule, AppRoutingModule],
+  providers: [{ provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

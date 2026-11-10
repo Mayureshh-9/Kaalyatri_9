@@ -1,0 +1,49 @@
+<nav class="day-jump" *ngIf="days.length > 2" aria-label="Jump to a day">
+  <div class="container day-jump-inner">
+    <span>Jump to</span>
+    <button type="button" *ngFor="let day of days" (click)="jumpTo(day)" [attr.aria-label]="'Day ' + day.day_number + ': ' + day.title">{{ day.day_number }}</button>
+  </div>
+</nav>
+
+<article class="day" *ngFor="let day of days; let odd = odd" [id]="'day-' + day.day_number" [class.alt]="odd">
+  <header class="container day-head" appReveal>
+    <p class="day-number" aria-hidden="true"><small>Day</small>{{ dayLabel(day) }}</p>
+    <div class="day-text">
+      <h3><span class="visually-hidden">Day {{ day.day_number }}: </span>{{ day.title }}</h3>
+      <p class="description" *ngIf="day.description">{{ day.description }}</p>
+    </div>
+  </header>
+
+  <ng-container *ngIf="photoSpots(day) as spots">
+    <div class="spots" *ngIf="spots.length; else dayPhoto" [attr.data-count]="spots.length > 3 ? 'many' : spots.length">
+      <figure class="spot" *ngFor="let spot of spots; let i = index" [class.lead]="i === 0" appReveal="wipe">
+        <img
+          [src]="spot.imageUrl | mediaUrl:undefined:1200"
+          [srcset]="spot.imageUrl | mediaSrcset:[640, 800, 1200, 1600]"
+          [sizes]="imageSizes(spots.length, i)"
+          [alt]="spot.name"
+          loading="lazy"
+          decoding="async" />
+        <figcaption>
+          <h4>{{ spot.name }}</h4>
+          <p *ngIf="spot.description">{{ spot.description }}</p>
+        </figcaption>
+        <a class="credit" *ngIf="spot.imageCredit" [href]="spot.imageSourceUrl" target="_blank" rel="noopener nofollow">{{ spot.imageCredit }}</a>
+      </figure>
+    </div>
+    <ng-template #dayPhoto>
+      <div class="spots" data-count="1" *ngIf="day.imageUrl">
+        <figure class="spot lead" appReveal="wipe">
+          <img [src]="day.imageUrl | mediaUrl:undefined:1600" [srcset]="day.imageUrl | mediaSrcset:[800, 1200, 1600]" sizes="100vw" [alt]="day.title" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+    </ng-template>
+  </ng-container>
+
+  <div class="container also" *ngIf="textSpots(day).length">
+    <span>Also today</span>
+    <ul>
+      <li *ngFor="let spot of textSpots(day)">{{ spot.name }}</li>
+    </ul>
+  </div>
+</article>

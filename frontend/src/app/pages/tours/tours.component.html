@@ -1,0 +1,85 @@
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Tour packages</span>
+    <h1>Find your next journey</h1>
+    <p>Every tour includes a full day-by-day itinerary. Send a request when you find one you like, and our team takes it from there.</p>
+  </div>
+</section>
+
+<section class="section tours-section" *ngIf="site$ | async as site">
+  <div class="container layout">
+    <button type="button" class="btn btn-outline filter-toggle" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen" aria-controls="tour-filters">
+      Filters<ng-container *ngIf="activeFilterCount"> ({{ activeFilterCount }})</ng-container>
+      <app-icon name="chevron-down" size="18"></app-icon>
+    </button>
+
+    <aside id="tour-filters" class="filters" [class.open]="filtersOpen" aria-label="Filter tours">
+      <div class="field">
+        <label for="tour-search">Search</label>
+        <input id="tour-search" class="input" type="search" [(ngModel)]="search" (ngModelChange)="onSearchTyping()" placeholder="Place or tour name" />
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="type-label">Trip type</span>
+        <div class="chips" role="group" aria-labelledby="type-label">
+          <button type="button" class="chip" [class.active]="!category" (click)="setCategory('')">All</button>
+          <ng-container *ngFor="let item of site.categories">
+            <button *ngIf="item.slug !== 'all' && item.count" type="button" class="chip" [class.active]="category === item.slug" (click)="setCategory(item.slug)">
+              {{ item.name }}
+            </button>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="tour-region-label">Destination</span>
+        <app-select triggerId="tour-region" labelledBy="tour-region-label" [options]="regionOptions(site.regions)" [(ngModel)]="region" (ngModelChange)="applyFilters()"></app-select>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="tour-duration-label">Duration</span>
+        <app-select triggerId="tour-duration" labelledBy="tour-duration-label" [options]="durationOptions" [(ngModel)]="duration" (ngModelChange)="applyFilters()"></app-select>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="tour-budget-label">Budget per person</span>
+        <app-select triggerId="tour-budget" labelledBy="tour-budget-label" [options]="budgetOptions" [(ngModel)]="budget" (ngModelChange)="applyFilters()"></app-select>
+      </div>
+
+      <div class="field" *ngIf="type">
+        <span class="field-label" id="tour-type-label">Tour region</span>
+        <app-select triggerId="tour-type" labelledBy="tour-type-label" [options]="typeOptions" [(ngModel)]="type" (ngModelChange)="applyFilters()"></app-select>
+      </div>
+
+      <button type="button" class="btn btn-outline btn-sm btn-block" *ngIf="activeFilterCount" (click)="clearFilters()">Clear all filters</button>
+    </aside>
+
+    <div class="results">
+      <h2 class="visually-hidden">Tours</h2>
+      <div class="results-bar">
+        <p aria-live="polite">
+          <ng-container *ngIf="!loading">{{ tours.length }} {{ tours.length === 1 ? 'tour' : 'tours' }} found</ng-container>
+          <ng-container *ngIf="loading">Searching...</ng-container>
+        </p>
+        <div class="sort">
+          <span class="sort-label" id="tour-sort-label">Sort by</span>
+          <app-select triggerId="tour-sort" labelledBy="tour-sort-label" [options]="sortOptions" [(ngModel)]="sort" (ngModelChange)="applyFilters()"></app-select>
+        </div>
+      </div>
+
+      <div class="alert alert-error" *ngIf="failed" role="alert">We could not load tours. Please refresh the page and try again.</div>
+
+      <div class="grid" [class.dimmed]="loading" *ngIf="tours.length">
+        <app-tour-card *ngFor="let tour of tours" [tour]="tour"></app-tour-card>
+      </div>
+
+      <div class="spinner-wrap" *ngIf="loading && !tours.length"><div class="spinner" role="status" aria-label="Loading"></div></div>
+
+      <div class="empty-state" *ngIf="!loading && !failed && !tours.length">
+        <h3>No tours match those filters</h3>
+        <p>Try removing a filter, or tell us what you are looking for and we will suggest something.</p>
+        <button type="button" class="btn btn-ink" (click)="clearFilters()">Clear all filters</button>
+      </div>
+    </div>
+  </div>
+</section>

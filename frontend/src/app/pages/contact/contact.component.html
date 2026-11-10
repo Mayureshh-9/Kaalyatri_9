@@ -1,29 +1,43 @@
 <section class="page-head">
   <div class="container">
-    <span class="eyebrow">Contact</span>
-    <h1>Get in <span class="text-gold">touch with us.</span></h1>
-    <p>Have a question? Want a special trip? Just send us a message. We will reply within 24 hours.</p>
+    <span class="eyebrow">{{ contactSettings.heroEyebrow || 'Contact' }}</span>
+    <h1>{{ contactSettings.heroTitle || 'Get in touch with us.' }}</h1>
+    <p *ngIf="contactSettings.heroSubtitle">{{ contactSettings.heroSubtitle }}</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container contact-grid">
     <aside class="contact-info" appReveal>
-      <div class="info-card card">
-        <h3>Our Office</h3>
-        <p>Tower B, Bandra-Kurla Complex<br>Mumbai 400051, India</p>
+      <div class="info-card card" *ngIf="contactSettings.officeAddress">
+        <h3>{{ contactSettings.officeTitle || 'Our Office' }}</h3>
+        <p style="white-space: pre-line;">{{ contactSettings.officeAddress }}</p>
       </div>
-      <div class="info-card card">
-        <h3>Email</h3>
-        <p><a href="mailto:abc@gmail.com">common&#64;convis.ai</a></p>
+      <div class="info-card card" *ngIf="contactSettings.supportEmail">
+        <h3>{{ contactSettings.emailTitle || 'Email' }}</h3>
+        <p><a [href]="'mailto:' + contactSettings.supportEmail">{{ contactSettings.supportEmail }}</a></p>
       </div>
-      <div class="info-card card">
-        <h3>Phone</h3>
-        <p>+91 98765 43210<br><span style="font-size:0.85rem; color: var(--text-faint);">Monday to Saturday, 9 AM to 8 PM</span></p>
+      <div class="info-card card" *ngIf="contactSettings.directPhone">
+        <h3>{{ contactSettings.phoneTitle || 'Phone' }}</h3>
+        <p>
+          <a [href]="'tel:' + contactSettings.directPhone" style="color: inherit; text-decoration: none;">{{ contactSettings.directPhone }}</a><br>
+          <span *ngIf="contactSettings.operatingHours" style="font-size:0.85rem; color: var(--text-faint);">{{ contactSettings.operatingHours }}</span>
+        </p>
       </div>
-      <div class="info-card card">
-        <h3>Help Line (24 hours)</h3>
-        <p style="color: var(--accent-2);">+91 11000 00000<br><span style="font-size:0.85rem; color: var(--text-faint);">Open day and night for our travellers</span></p>
+      <div class="info-card card" *ngIf="contactSettings.emergencyPhone">
+        <h3>{{ contactSettings.emergencyTitle || 'Help Line (24 hours)' }}</h3>
+        <p style="color: var(--accent-2);">
+          <a [href]="'tel:' + contactSettings.emergencyPhone" style="color: inherit; text-decoration: none;">{{ contactSettings.emergencyPhone }}</a><br>
+          <span *ngIf="contactSettings.emergencyNote" style="font-size:0.85rem; color: var(--text-faint);">{{ contactSettings.emergencyNote }}</span>
+        </p>
+      </div>
+      <div class="info-card card" *ngIf="contactSettings.whatsappNumber && whatsappLink">
+        <h3>WhatsApp Instant</h3>
+        <p>
+          <a [href]="whatsappLink" target="_blank" rel="noopener" style="color: #25d366; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            💬 Chat on WhatsApp →
+          </a>
+        </p>
       </div>
     </aside>
 

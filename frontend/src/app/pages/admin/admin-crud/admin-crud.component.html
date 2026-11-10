@@ -1,0 +1,120 @@
+<div class="crud">
+  <div class="crud-toast" *ngIf="toast" [class.bad]="!toast.ok" role="status">{{ toast.text }}</div>
+
+  <p class="crud-description" *ngIf="config.description">{{ config.description }}</p>
+
+  <div class="crud-toolbar">
+    <input *ngIf="config.searchable" class="crud-input crud-search" type="search" [(ngModel)]="search" (ngModelChange)="onSearch()" [placeholder]="'Search ' + config.singular.toLowerCase() + 's'" [attr.aria-label]="'Search ' + config.singular.toLowerCase() + 's'" />
+    <select *ngFor="let filter of config.filters" class="crud-input" [attr.aria-label]="filter.label" [(ngModel)]="filterValues[filter.param]" (ngModelChange)="load()">
+      <option [ngValue]="undefined">{{ filter.label }}: All</option>
+      <option *ngFor="let option of filter.options" [value]="option.value">{{ option.label }}</option>
+    </select>
+    <span class="crud-count" *ngIf="!loading">{{ rows.length }} {{ rows.length === 1 ? 'item' : 'items' }}</span>
+    <button type="button" class="crud-btn primary" *ngIf="config.canCreate !== false" (click)="openCreate()">+ Add {{ config.singular.toLowerCase() }}</button>
+  </div>
+
+  <div class="crud-message error" *ngIf="error" role="alert">{{ error }} <button type="button" class="crud-link" (click)="load()">Try again</button></div>
+  <div class="crud-message" *ngIf="loading">Loading...</div>
+
+  <div class="crud-table-wrap" *ngIf="!loading && !error">
+    <table class="crud-table" *ngIf="rows.length; else emptyState">
+      <thead>
+        <tr>
+          <th *ngFor="let column of config.columns" scope="col">{{ column.label }}</th>
+          <th scope="col" class="actions-head">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows">
+          <td *ngFor="let column of config.columns" [attr.data-label]="column.label">
+            <ng-container [ngSwitch]="column.kind || 'text'">
+              <img *ngSwitchCase="'image'" class="crud-thumb" [src]="row[column.key] | mediaUrl:undefined:160" alt="" loading="lazy" />
+              <span *ngSwitchCase="'bool'" class="crud-pill" [class.on]="row[column.key]">{{ row[column.key] ? 'Yes' : 'No' }}</span>
+              <span *ngSwitchCase="'status'" class="crud-pill status" [attr.data-status]="row[column.key]">{{ row[column.key] }}</span>
+              <span *ngSwitchCase="'date'">{{ row[column.key] | date:'d MMM yyyy' }}</span>
+              <span *ngSwitchCase="'datetime'">{{ row[column.key] | date:'d MMM yyyy, h:mm a' }}</span>
+              <span *ngSwitchCase="'money'">{{ row[column.key] | inr }}</span>
+              <span *ngSwitchDefault class="crud-cell-text">{{ row[column.key] }}</span>
+            </ng-container>
+          </td>
+          <td class="actions-cell"><div class="actions-inner">
+            <ng-container *ngFor="let action of config.rowActions">
+              <button type="button" class="crud-btn small" *ngIf="actionVisible(action, row)" (click)="runAction(row, action.patch)">{{ action.label }}</button>
+            </ng-container>
+            <button type="button" class="crud-btn small" (click)="openEdit(row)">Edit</button>
+            <button type="button" class="crud-btn small danger" *ngIf="config.canDelete !== false" (click)="confirmDelete(row)">Delete</button>
+          </div></td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #emptyState>
+      <div class="crud-message">Nothing here yet.</div>
+    </ng-template>
+  </div>
+
+  <!-- Edit form -->
+  <div class="crud-overlay" *ngIf="editing" role="dialog" aria-modal="true" [attr.aria-label]="(editingId ? 'Edit ' : 'Add ') + config.singular">
+    <form class="crud-dialog" (ngSubmit)="save()" novalidate>
+      <header>
+        <h3>{{ editingId ? 'Edit' : 'Add' }} {{ config.singular.toLowerCase() }}</h3>
+        <button type="button" class="crud-close" (click)="closeForm()" aria-label="Close">&times;</button>
+      </header>
+
+      <div class="crud-form-body">
+        <div class="crud-message error" *ngIf="formError" role="alert">{{ formError }}</div>
+        <div class="crud-grid">
+          <div class="crud-field" *ngFor="let field of config.fields" [class.full]="field.full || field.type === 'textarea' || field.type === 'list' || field.type === 'image'">
+            <ng-container [ngSwitch]="field.type">
+              <label *ngSwitchCase="'checkbox'" class="crud-check">
+                <input type="checkbox" [name]="field.key" [(ngModel)]="editing[field.key]" />
+                {{ field.label }}
+              </label>
+
+              <ng-container *ngSwitchCase="'image'">
+                <label [attr.for]="'crud-' + field.key">{{ field.label }}<span *ngIf="field.required"> *</span></label>
+                <div class="crud-image-row">
+                  <img *ngIf="editing[field.key]" class="crud-thumb large" [src]="editing[field.key] | mediaUrl:undefined:320" alt="" />
+                  <div class="crud-image-inputs">
+                    <input class="crud-input" [id]="'crud-' + field.key" [name]="field.key" [(ngModel)]="editing[field.key]" placeholder="assets/images/... or upload a file" />
+                    <label class="crud-btn small upload">
+                      {{ uploadingKey === field.key ? 'Uploading...' : 'Upload image' }}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadImage(field, $event)" hidden />
+                    </label>
+                  </div>
+                </div>
+              </ng-container>
+
+              <ng-container *ngSwitchDefault>
+                <label [attr.for]="'crud-' + field.key">{{ field.label }}<span *ngIf="field.required"> *</span></label>
+                <textarea *ngIf="field.type === 'textarea' || field.type === 'list'" class="crud-input" [id]="'crud-' + field.key" [name]="field.key" [rows]="field.type === 'list' ? 5 : 4" [(ngModel)]="editing[field.key]" [class.invalid]="fieldErrors[field.key]"></textarea>
+                <select *ngIf="field.type === 'select'" class="crud-input" [id]="'crud-' + field.key" [name]="field.key" [(ngModel)]="editing[field.key]" [class.invalid]="fieldErrors[field.key]">
+                  <option *ngFor="let option of field.options" [ngValue]="option.value">{{ option.label }}</option>
+                </select>
+                <input *ngIf="field.type === 'text' || field.type === 'number' || field.type === 'date'" class="crud-input" [id]="'crud-' + field.key" [name]="field.key" [type]="field.type" [(ngModel)]="editing[field.key]" [class.invalid]="fieldErrors[field.key]" />
+              </ng-container>
+            </ng-container>
+            <small class="crud-hint" *ngIf="field.hint">{{ field.hint }}</small>
+            <small class="crud-error" *ngIf="fieldErrors[field.key]">{{ fieldErrors[field.key] }}</small>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <button type="button" class="crud-btn" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="crud-btn primary" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div class="crud-overlay" *ngIf="pendingDelete" role="alertdialog" aria-modal="true" aria-label="Confirm delete">
+    <div class="crud-dialog small">
+      <header><h3>Delete {{ config.singular.toLowerCase() }}?</h3></header>
+      <div class="crud-form-body"><p>This will permanently delete <strong>{{ rowTitle(pendingDelete) }}</strong>. This cannot be undone.</p></div>
+      <footer>
+        <button type="button" class="crud-btn" (click)="cancelDelete()">Cancel</button>
+        <button type="button" class="crud-btn danger solid" [disabled]="deleting" (click)="performDelete()">{{ deleting ? 'Deleting...' : 'Delete' }}</button>
+      </footer>
+    </div>
+  </div>
+</div>

@@ -5,9 +5,19 @@ import { environment } from '../../environments/environment';
 import {
   ApiResponse,
   BookingPayload,
+  BookingReceipt,
   ContactPayload,
-  Destination,
+  HomeData,
+  PolicyPage,
+  RegionDetail,
+  RegionSummary,
+  ReviewPayload,
+  SearchResults,
+  TourCard,
+  TourDetail,
 } from '../models/destination.model';
+
+export type TourFilters = Record<string, string | number | undefined | null>;
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -15,26 +25,54 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  getDestinations(featuredOnly = false): Observable<Destination[]> {
-    const url = featuredOnly
-      ? `${this.base}/destinations?featured=1`
-      : `${this.base}/destinations`;
-    return this.http.get<Destination[]>(url);
+  getHome(): Observable<HomeData> {
+    return this.http.get<HomeData>(`${this.base}/home`);
   }
 
-  getDestination(id: number): Observable<Destination> {
-    return this.http.get<Destination>(`${this.base}/destinations/${id}`);
+  getRegions(type?: string): Observable<RegionSummary[]> {
+    const params = type ? { type } : undefined;
+    return this.http.get<RegionSummary[]>(`${this.base}/regions`, { params });
   }
 
-  submitContact(payload: ContactPayload): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/contact`, payload);
+  getRegion(slug: string): Observable<RegionDetail> {
+    return this.http.get<RegionDetail>(`${this.base}/regions/${encodeURIComponent(slug)}`);
   }
 
-  createBooking(payload: BookingPayload): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/bookings`, payload);
+  getTours(filters: TourFilters = {}): Observable<TourCard[]> {
+    const params: Record<string, string> = {};
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params[key] = String(value);
+      }
+    });
+    return this.http.get<TourCard[]>(`${this.base}/tours`, { params });
   }
 
-  subscribeNewsletter(email: string): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/newsletter`, { email });
+  getTour(slugOrId: string | number): Observable<TourDetail> {
+    return this.http.get<TourDetail>(`${this.base}/tours/${encodeURIComponent(String(slugOrId))}`);
+  }
+
+  search(term: string): Observable<SearchResults> {
+    return this.http.get<SearchResults>(`${this.base}/search`, { params: { q: term } });
+  }
+
+  getPolicy(slug: string): Observable<PolicyPage> {
+    return this.http.get<PolicyPage>(`${this.base}/policies/${encodeURIComponent(slug)}`);
+  }
+
+  submitContact(payload: ContactPayload): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.base}/contact`, payload);
+  }
+
+  createBooking(payload: BookingPayload): Observable<ApiResponse<BookingReceipt>> {
+    return this.http.post<ApiResponse<BookingReceipt>>(`${this.base}/bookings`, payload);
+  }
+
+  subscribeNewsletter(email: string): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.base}/newsletter`, { email });
+  }
+
+  createReview(payload: ReviewPayload): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.base}/reviews`, payload);
   }
 }

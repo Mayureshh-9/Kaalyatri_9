@@ -1,33 +1,16 @@
 <section class="page-head">
   <div class="container">
-    <span class="eyebrow">About Us</span>
-    <h1>We are <span class="text-gold">KaalYatri.</span></h1>
-    <p>A small team of travel lovers. We believe personalized travel is the next great way to see the world.</p>
+    <span class="eyebrow">{{ aboutSettings.heroEyebrow || 'About Us' }}</span>
+    <h1>{{ aboutSettings.heroTitle || 'We are KaalYatri.' }}</h1>
+    <p *ngIf="aboutSettings.heroSubtitle">{{ aboutSettings.heroSubtitle }}</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container manifesto" appReveal>
-    <h2>Our story</h2>
-    <p>
-      We are five friends who came together to start KaalYatri — a startup with a crazy dream. 
-      What began as late-night conversations about history, travel, and technology slowly turned into reality.
-    </p>
-    <p>
-      Aniket Kadam, our globetrotting cinematographer, has traveled across India and beyond, capturing stories 
-      and moments through his lens. His passion for storytelling and immersive experiences became the heart of KaalYatri.
-    </p>
-    <p>
-      Mrunmay Jadhav and Siddhant Sonawane are our dynamic duo — the cool guys with unmatched energy and the ability 
-      to sell and achieve anything they set their minds to. Their drive keeps pushing the vision forward.
-    </p>
-    <p>
-      Chirag and Mayuresh, the IT nerds of the group, handle all the tech wizardry — from building systems to making 
-      sure everything runs smoothly behind the scenes.
-    </p>
-    <p>
-      Together, we created KaalYatri — where time travel isn't just science fiction anymore. 
-      Our time machines are safe, fully insured, and designed to let you experience history like never before.
+    <h2>{{ aboutSettings.storyHeading || 'Our story' }}</h2>
+    <p *ngFor="let p of storyParagraphs">
+      {{ p }}
     </p>
   </div>
 </section>
@@ -35,49 +18,18 @@
 <section class="section">
   <div class="container">
     <div class="section-title" appReveal>
-      <span class="eyebrow">Our team</span>
-      <h2>The people behind KaalYatri</h2>
+      <span class="eyebrow">{{ aboutSettings.teamEyebrow || 'Our team' }}</span>
+      <h2>{{ aboutSettings.teamHeading || 'The people behind KaalYatri' }}</h2>
     </div>
     <div class="grid grid-3">
-      <!-- Team Member 1 -->
-      <div class="card team-card" appReveal appTilt>
-        <span class="emoji">🌍</span>
-        <h3>Aniket Kadam</h3>
-        <span class="role">Travel Experience Designer</span>
-        <a href="tel:9321565649" class="phone">9321565649</a>
-      </div>
-
-      <!-- Team Member 2 -->
-      <div class="card team-card" appReveal appTilt>
-        <span class="emoji">💼</span>
-        <h3>Mrunmay Jadhav</h3>
-        <span class="role">Travel Advisor</span>
-        <a href="tel:7208872604" class="phone">7208872604</a>
-      </div>
-
-      <!-- Team Member 3 -->
-      <div class="card team-card" appReveal appTilt>
-        <span class="emoji">💻</span>
-        <h3>Mayuresh</h3>
-        <span class="role">IT Guy</span>
-        <a href="tel:8928186412" class="phone">8928186412</a>
-      </div>
-
-      <!-- Team Member 4 -->
-      <div class="card team-card" appReveal appTilt>
-        <span class="emoji">💻</span>
-        <h3>Chirag</h3>
-        <span class="role">IT Guy</span>
-        <a href="tel:7977902026" class="phone">7977902026</a>
-      </div>
-
-      <!-- Team Member 5 -->
-      <div class="card team-card" appReveal appTilt>
-        <span class="emoji">💼</span>
-        <h3>Siddhant Sonawane</h3>
-        <span class="role">Travel Advisor</span>
-        <a href="tel:9920813974" class="phone">9920813974</a>
+      <div class="card team-card" *ngFor="let m of aboutSettings.teamMembers" appReveal appTilt>
+        <img *ngIf="m.avatarUrl" [src]="getMemberAvatar(m.avatarUrl)" [alt]="m.name" class="team-avatar-img" />
+        <span *ngIf="!m.avatarUrl && m.emoji" class="emoji">{{ m.emoji }}</span>
+        <h3>{{ m.name }}</h3>
+        <span class="role">{{ m.role }}</span>
+        <a *ngIf="m.phone" [href]="'tel:' + m.phone" class="phone">{{ m.phone }}</a>
+        <a *ngIf="m.email" [href]="'mailto:' + m.email" class="email-link">{{ m.email }}</a>
       </div>
     </div>
   </div>
-</section>
+</section>

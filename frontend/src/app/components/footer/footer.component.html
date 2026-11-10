@@ -1,53 +1,76 @@
-<footer class="footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <img src="assets/Kaalyatri.jpeg" alt="KaalYatri — The Time Travellers" class="footer-logo" />
-      <h3>Kaal<span class="text-gold">Yatri</span></h3>
-      <p class="tag">The Time Travellers · Journeys Beyond Destinations</p>
-      <p>India's first time travel agency. Safe, fully insured trips that take you to any time in history or the future.</p>
+<footer class="footer" *ngIf="site$ | async as site">
+  <div class="container grid">
+    <div class="brand-col">
+      <a class="brand" routerLink="/">
+        <img [src]="site.settings.footer.logoUrl | mediaUrl:'assets/logo-mark.jpg':160" alt="" width="64" height="64" loading="lazy" (error)="onLogoError($event)" />
+        <span>{{ site.settings.footer.brandPrefix || 'Kaal' }}{{ site.settings.footer.brandAccent || 'yatri' }}</span>
+      </a>
+      <p class="tagline" *ngIf="site.settings.footer.tagline">{{ site.settings.footer.tagline }}</p>
+      <p *ngIf="site.settings.footer.description">{{ site.settings.footer.description }}</p>
+      <div class="social" *ngIf="site.settings.footer.socialLinks as links">
+        <ng-container *ngFor="let name of socialNames">
+          <a *ngIf="socialLink($any(links), name) as url" [href]="url" target="_blank" rel="noopener" [attr.aria-label]="name">
+            <app-icon [name]="name" size="19"></app-icon>
+          </a>
+        </ng-container>
+      </div>
     </div>
 
-    <div class="footer-col">
-      <h4>Pages</h4>
+    <nav aria-label="Quick links">
+      <h2>Explore</h2>
       <ul>
-        <li><a routerLink="/destinations">All Trips</a></li>
-        <li><a routerLink="/about">About Us</a></li>
-        <li><a routerLink="/contact">Contact</a></li>
-        <li><a routerLink="/book">Book a Trip</a></li>
+        <li><a routerLink="/destinations">Destinations</a></li>
+        <li><a routerLink="/tours">All tours</a></li>
+        <li><a routerLink="/book">Book a trip</a></li>
+        <li><a routerLink="/about">About us</a></li>
+        <li><a routerLink="/contact">Contact us</a></li>
       </ul>
-    </div>
+    </nav>
 
-    <div class="footer-col">
-      <h4>Reach Us</h4>
+    <nav aria-label="Popular destinations" *ngIf="site.regions.length">
+      <h2>Popular destinations</h2>
       <ul>
-        <li>📍 Mumbai 400001, India</li>
-        <li>✉️ <a href="mailto:abc@gmail.com">abc&#64;gmail.com</a></li>
-        <li>📞 +91 98765 43210</li>
+        <li *ngFor="let region of site.regions.slice(0, 6)"><a [routerLink]="['/destinations', region.slug]">{{ region.name }}</a></li>
       </ul>
-    </div>
+    </nav>
 
-    <div class="footer-col footer-newsletter">
-      <h4>Newsletter</h4>
-      <p>Be the first to know when we open new trips.</p>
-      <form (ngSubmit)="subscribe()" class="news-form">
-        <input
-          type="email"
-          [(ngModel)]="email"
-          name="newsEmail"
-          placeholder="your@email.com"
-          required
-        />
-        <button type="submit" [disabled]="status === 'loading'">
-          {{ status === 'loading' ? '...' : 'Join' }}
-        </button>
+    <div class="contact-col">
+      <h2>Get in touch</h2>
+      <ul class="contact-list">
+        <li *ngIf="site.settings.contact.officeAddress || site.settings.footer.officeAddress">
+          <app-icon name="pin" size="18"></app-icon>
+          <span class="pre">{{ site.settings.contact.officeAddress || site.settings.footer.officeAddress }}</span>
+        </li>
+        <li *ngIf="site.settings.contact.phonePrimary || site.settings.footer.contactPhone as phone">
+          <app-icon name="phone" size="18"></app-icon>
+          <a [href]="telLink(phone)">{{ phone }}</a>
+        </li>
+        <li *ngIf="site.settings.contact.supportEmail || site.settings.footer.contactEmail as email">
+          <app-icon name="mail" size="18"></app-icon>
+          <a [href]="'mailto:' + email">{{ email }}</a>
+        </li>
+        <li *ngIf="site.settings.contact.whatsappLink as link">
+          <app-icon name="whatsapp" size="18"></app-icon>
+          <a [href]="link" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </li>
+      </ul>
+
+      <form class="news" (ngSubmit)="subscribe()" novalidate>
+        <label for="footer-news">Travel updates by email</label>
+        <div class="news-row">
+          <input id="footer-news" class="input" type="email" name="email" [(ngModel)]="email" placeholder="you@example.com" autocomplete="email" />
+          <button class="btn btn-gold" type="submit" [disabled]="status === 'loading'">{{ status === 'loading' ? '...' : 'Join' }}</button>
+        </div>
+        <p class="news-feedback" *ngIf="feedback" [class.ok]="status === 'ok'" role="status">{{ feedback }}</p>
       </form>
-      <p class="news-feedback" [class.ok]="status === 'ok'" [class.err]="status === 'error'" *ngIf="feedback">
-        {{ feedback }}
-      </p>
     </div>
   </div>
-  <div class="container footer-bottom">
-    <span>© {{ year }} KaalYatri Time Tourism Pvt. Ltd.</span>
-    <span>Made with love in India</span>
+
+  <div class="container bottom">
+    <span>&copy; {{ year }} {{ site.settings.footer.copyrightText || 'Kaalyatri Tours & Travels' }}. All rights reserved.</span>
+    <nav aria-label="Policies" class="policies" *ngIf="site.settings.policies.pages?.length">
+      <a *ngFor="let page of site.settings.policies.pages" [routerLink]="['/policies', page.slug]">{{ page.title }}</a>
+    </nav>
+    <span *ngIf="site.settings.footer.bottomNote">{{ site.settings.footer.bottomNote }}</span>
   </div>
 </footer>

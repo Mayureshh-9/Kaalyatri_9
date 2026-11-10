@@ -1,61 +1,93 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { map, tap } from 'rxjs/operators';
+import { SeoService } from '../../services/seo.service';
+import { SiteService } from '../../services/site.service';
 
 @Component({
   selector: 'app-contact',
-  templateUrl: './contact.component.html',
-  styleUrls: ['./contact.component.scss'],
+  styles: [`
+    .layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .details { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+    .details li { display: flex; gap: 14px; }
+    .details app-icon { margin-top: 3px; color: var(--gold-text); }
+    .details h2 { margin: 0 0 2px; font-family: var(--font-sans); font-size: 0.94rem; font-weight: 700; }
+    .details p { margin: 0; }
+    .details .sub { color: var(--muted); font-size: 0.92rem; }
+    .pre { white-space: pre-line; }
+    .form-card { padding: clamp(20px, 3vw, 36px); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .form-card h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
+  `],
+  template: `
+    <ng-container *ngIf="contact$ | async as contact">
+      <section class="page-head">
+        <div class="container">
+          <span class="eyebrow">{{ contact.heroEyebrow }}</span>
+          <h1>{{ contact.heroTitle }}</h1>
+          <p *ngIf="contact.heroSubtitle">{{ contact.heroSubtitle }}</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container layout">
+          <ul class="details">
+            <li *ngIf="contact.phonePrimary">
+              <app-icon name="phone"></app-icon>
+              <div>
+                <h2>{{ contact.phoneTitle }}</h2>
+                <p><a [href]="tel(contact.phonePrimary)">{{ contact.phonePrimary }}</a></p>
+                <p class="sub" *ngIf="contact.phoneHours">{{ contact.phoneHours }}</p>
+              </div>
+            </li>
+            <li *ngIf="contact.whatsappLink">
+              <app-icon name="whatsapp"></app-icon>
+              <div>
+                <h2>WhatsApp</h2>
+                <p><a [href]="contact.whatsappLink" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>
+              </div>
+            </li>
+            <li *ngIf="contact.supportEmail">
+              <app-icon name="mail"></app-icon>
+              <div>
+                <h2>{{ contact.emailTitle }}</h2>
+                <p><a [href]="'mailto:' + contact.supportEmail">{{ contact.supportEmail }}</a></p>
+              </div>
+            </li>
+            <li *ngIf="contact.helplineNumber">
+              <app-icon name="support"></app-icon>
+              <div>
+                <h2>{{ contact.helplineTitle }}</h2>
+                <p><a [href]="tel(contact.helplineNumber)">{{ contact.helplineNumber }}</a></p>
+                <p class="sub" *ngIf="contact.helplineNote">{{ contact.helplineNote }}</p>
+              </div>
+            </li>
+            <li *ngIf="contact.officeAddress">
+              <app-icon name="pin"></app-icon>
+              <div>
+                <h2>{{ contact.officeTitle }}</h2>
+                <p class="pre">{{ contact.officeAddress }}</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="form-card">
+            <h2>Send us a message</h2>
+            <app-enquiry-form></app-enquiry-form>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  `,
 })
 export class ContactComponent {
-  form: FormGroup;
-  submitting = false;
-  successMessage = '';
-  errorMessage = '';
-  fieldErrors: { [key: string]: string } = {};
+  readonly contact$ = this.site.site$.pipe(
+    map((site) => site.settings.contact),
+    tap((contact) => this.seo.set({ title: 'Contact Us', description: contact.heroSubtitle, path: '/contact' })),
+  );
 
-  constructor(private fb: FormBuilder, private api: ApiService) {
-    this.form = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email]],
-      phone: [''],
-      subject: [''],
-      message: ['', [Validators.required, Validators.minLength(10)]],
-    });
-  }
+  constructor(private site: SiteService, private seo: SeoService) {}
 
-  controlInvalid(name: string): boolean {
-    const c = this.form.get(name);
-    return !!c && c.invalid && (c.dirty || c.touched);
-  }
-
-  submit(): void {
-    this.successMessage = '';
-    this.errorMessage = '';
-    this.fieldErrors = {};
-
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.submitting = true;
-    this.api.submitContact(this.form.value).subscribe({
-      next: (res) => {
-        this.submitting = false;
-        this.successMessage = res.message || 'Thanks! We will be in touch.';
-        this.form.reset();
-      },
-      error: (err) => {
-        this.submitting = false;
-        const body = err?.error;
-        if (body?.fields) {
-          this.fieldErrors = body.fields;
-          this.errorMessage = 'Please fix the highlighted fields.';
-        } else {
-          this.errorMessage = body?.error || 'Something went wrong. Try again shortly.';
-        }
-      },
-    });
+  tel(number?: string): string {
+    return `tel:${(number || '').replace(/[^+\d]/g, '')}`;
   }
 }

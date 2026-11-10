@@ -1,0 +1,24 @@
+# systemd service: keeps the site running and restarts it after a crash or reboot.
+# Install:  sudo cp deploy/kaalyatri.service /etc/systemd/system/
+#           sudo systemctl daemon-reload && sudo systemctl enable --now kaalyatri
+# Replace every path that starts with /srv/kaalyatri or /var/lib/kaalyatri if yours differ.
+[Unit]
+Description=Kaalyatri Tours website (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=kaalyatri
+Group=www-data
+WorkingDirectory=/srv/kaalyatri/backend
+# Reads backend/.env (secrets and settings). Keep that file readable by this user only.
+EnvironmentFile=/srv/kaalyatri/backend/.env
+ExecStart=/srv/kaalyatri/backend/.venv/bin/gunicorn -c deploy/gunicorn.conf.py "app:app"
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+# Only these folders may be written to: uploads and the resized-image cache.
+ReadWritePaths=/var/lib/kaalyatri /var/cache/kaalyatri
+
+[Install]
+WantedBy=multi-user.target

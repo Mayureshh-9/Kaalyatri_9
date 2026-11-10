@@ -100,6 +100,16 @@
 .team-card {
   text-align: center;
 }
+.team-card .team-avatar-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(245, 197, 66, 0.35);
+  display: block;
+}
 .team-card .emoji {
   font-size: 2.6rem;
   display: inline-block;
@@ -118,4 +128,17 @@
 
 .phone:hover {
   text-decoration: underline;
+}
+
+.email-link {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--gold);
+    text-decoration: underline;
+  }
 }

@@ -1,0 +1,612 @@
+<div class="converter-page">
+  <!-- Toast Notification -->
+  <div class="admin-toast" *ngIf="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'" [class.info]="toast.type === 'info'">
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <!-- Header Bar -->
+  <header class="converter-topbar">
+    <div class="topbar-left">
+      <a routerLink="/admin" class="btn-back">
+        <span class="icon">←</span>
+        <span>Admin Master Control</span>
+      </a>
+      <div class="divider"></div>
+      <div class="title-group">
+        <h1>PDF Itinerary <span class="text-gold">Theme Converter</span></h1>
+        <p class="subtitle">Upload raw PDF travel itineraries and instantly transform them into luxury KaalYatri branded presentation templates</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <!-- Quick View Switcher -->
+      <div class="view-pill-group">
+        <button class="view-btn" [class.active]="activeView === 'builder'" (click)="activeView = 'builder'">
+          ⚙️ Builder &amp; Edit
+        </button>
+        <button class="view-btn" [class.active]="activeView === 'preview'" (click)="activeView = 'preview'">
+          👁️ Template Preview
+        </button>
+        <button class="view-btn" [class.active]="activeView === 'raw'" (click)="activeView = 'raw'">
+          📄 Extracted Text
+        </button>
+      </div>
+
+      <button class="btn-primary-gold" (click)="printTemplate()" title="Print or save as PDF">
+        🖨️ Print / Save PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Workspace -->
+  <div class="workspace-grid">
+    <!-- LEFT PANEL: Upload & Itinerary Tuning -->
+    <aside class="editor-panel" [class.mobile-hidden]="activeView === 'preview'">
+      <!-- PDF Upload Section -->
+      <div class="upload-card">
+        <div class="upload-card-header">
+          <h3><span class="step-badge">1</span> Upload Itinerary PDF</h3>
+          <span class="pdf-tag">PDF Format</span>
+        </div>
+
+        <div
+          class="dropzone"
+          [class.dragging]="isDragging"
+          [class.has-file]="selectedFile"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <input
+            #fileInput
+            type="file"
+            accept=".pdf,application/pdf"
+            (change)="onFileChange($event)"
+            style="display: none"
+          />
+
+          <div class="dropzone-content" *ngIf="!uploading">
+            <div class="drop-icon">📑</div>
+            <div class="drop-text" *ngIf="!selectedFile">
+              <strong>Drag &amp; drop an itinerary PDF here</strong>
+              <span>or click to browse your files</span>
+            </div>
+            <div class="drop-file-info" *ngIf="selectedFile">
+              <span class="file-name">📄 {{ uploadedFileName }}</span>
+              <span class="file-meta">{{ uploadedFileSizeKb }} KB · {{ itinerary.pageCount || 1 }} Page(s)</span>
+            </div>
+
+            <div class="drop-actions">
+              <button type="button" class="btn-browse" (click)="fileInput.click()">
+                {{ selectedFile ? 'Choose Different PDF' : 'Select PDF File' }}
+              </button>
+              <button
+                type="button"
+                class="btn-reparse"
+                *ngIf="selectedFile"
+                (click)="uploadAndParsePdf()"
+                title="Re-run PDF text extractor"
+              >
+                🔄 Re-convert
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading state -->
+          <div class="dropzone-loading" *ngIf="uploading">
+            <div class="spinner"></div>
+            <p>Extracting text layers &amp; parsing day schedules...</p>
+            <small>Formatting into the Kaalyatri template</small>
+          </div>
+        </div>
+
+        <!-- Sample Quick Loaders -->
+        <div class="sample-loaders">
+          <span class="sample-label">⚡ Test with instant samples:</span>
+          <div class="sample-buttons">
+            <button class="sample-chip" (click)="loadSample('varanasi')" title="5 Days Sacred Varanasi &amp; Ayodhya Circuit">
+              🛕 Varanasi &amp; Ayodhya (5D)
+            </button>
+            <button class="sample-chip" (click)="loadSample('kashmir')" title="6 Days Kashmir Alpine Houseboat Tour">
+              🏔️ Kashmir Paradise (6D)
+            </button>
+            <button class="sample-chip" (click)="loadSample('rajasthan')" title="4 Days Golden Triangle Heritage">
+              🏰 Golden Triangle (4D)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Itinerary Customizer Tabs -->
+      <div class="customizer-card">
+        <div class="customizer-header">
+          <h3><span class="step-badge">2</span> Fine-Tune Extracted Content</h3>
+          <span class="days-count">{{ itinerary.days.length }} Days Total</span>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label">Tour Title &amp; Era</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="itinerary.title"
+            placeholder="e.g. Kashmir Valley Celestial Tour"
+          />
+
+          <label class="form-label">Subtitle / Poetic Catchline</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="itinerary.subtitle"
+            placeholder="e.g. An Alpine Fairytale Across Dal Lake &amp; Pir Panjal"
+          />
+
+          <div class="form-row-2">
+            <div>
+              <label class="form-label">Duration Days</label>
+              <input
+                type="number"
+                class="form-input"
+                [(ngModel)]="itinerary.durationDays"
+                min="1"
+                max="30"
+              />
+            </div>
+            <div>
+              <label class="form-label">Duration Nights</label>
+              <input
+                type="number"
+                class="form-input"
+                [(ngModel)]="itinerary.durationNights"
+                min="0"
+                max="30"
+              />
+            </div>
+          </div>
+
+          <label class="form-label">Voyage Circuit / Route</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="itinerary.route"
+            placeholder="e.g. Srinagar → Gulmarg → Pahalgam → Srinagar"
+          />
+
+          <div class="form-row-2">
+            <div>
+              <label class="form-label">Hotel Category</label>
+              <input
+                type="text"
+                class="form-input"
+                [(ngModel)]="itinerary.hotelCategory"
+                placeholder="e.g. 5-Star Heritage Palaces"
+              />
+            </div>
+            <div>
+              <label class="form-label">Vehicle Type</label>
+              <input
+                type="text"
+                class="form-input"
+                [(ngModel)]="itinerary.vehicleType"
+                placeholder="e.g. Private Luxury AC Innova"
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="form-label">Estimated Price / Person (₹)</label>
+              <input
+                type="number"
+                class="form-input"
+                [(ngModel)]="itinerary.priceEstimate"
+                placeholder="24500"
+              />
+            </div>
+            <div>
+              <label class="form-label">Theme</label>
+              <input
+                type="text"
+                class="form-input"
+                [(ngModel)]="itinerary.era"
+                placeholder="e.g. Royal Mughal Era"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Day by Day Accordion / List -->
+        <div class="days-editor-section">
+          <div class="section-subhead">
+            <h4>Day-by-Day Itinerary ({{ itinerary.days.length }})</h4>
+            <button class="btn-add-mini" (click)="addDay()">+ Add Day</button>
+          </div>
+
+          <div class="day-edit-item" *ngFor="let day of itinerary.days; let i = index; trackBy: trackByIndex">
+            <div class="day-edit-header">
+              <span class="day-tag">Day {{ day.day_number }}</span>
+              <input
+                type="text"
+                class="form-input day-title-input"
+                [(ngModel)]="day.title"
+                placeholder="Day title..."
+              />
+              <button class="btn-remove-day" (click)="removeDay(i)" title="Delete this day">✕</button>
+            </div>
+
+            <textarea
+              class="form-textarea"
+              rows="3"
+              [(ngModel)]="day.description"
+              placeholder="Detailed description of activities for Day {{ day.day_number }}..."
+            ></textarea>
+
+            <div class="form-row-2">
+              <div>
+                <label class="mini-label">🍽️ Meals</label>
+                <input
+                  type="text"
+                  class="form-input mini"
+                  [(ngModel)]="day.meals"
+                  placeholder="e.g. Breakfast &amp; Dinner"
+                />
+              </div>
+              <div>
+                <label class="mini-label">🏨 Stay</label>
+                <input
+                  type="text"
+                  class="form-input mini"
+                  [(ngModel)]="day.stay"
+                  placeholder="e.g. Heritage Houseboat / Palace"
+                />
+              </div>
+            </div>
+
+            <!-- Activities -->
+            <div class="activities-sub">
+              <label class="mini-label">Key Highlights / Sightseeing:</label>
+              <div class="activity-row" *ngFor="let act of day.activities; let actIdx = index; trackBy: trackByIndex">
+                <input
+                  type="text"
+                  class="form-input mini"
+                  [(ngModel)]="day.activities![actIdx]"
+                />
+                <button class="btn-del-act" (click)="removeActivity(day, actIdx)">✕</button>
+              </div>
+              <button class="btn-add-act" (click)="addActivity(day)">+ Add Activity</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inclusions & Exclusions -->
+        <div class="policy-editor-section">
+          <div class="section-subhead">
+            <h4>Inclusions ({{ itinerary.inclusions.length }})</h4>
+            <button class="btn-add-mini" (click)="addInclusion()">+ Add</button>
+          </div>
+          <div class="list-item-row" *ngFor="let inc of itinerary.inclusions; let i = index; trackBy: trackByIndex">
+            <span class="bullet-check">✓</span>
+            <input type="text" class="form-input mini" [(ngModel)]="itinerary.inclusions[i]" />
+            <button class="btn-del-act" (click)="removeInclusion(i)">✕</button>
+          </div>
+
+          <div class="section-subhead" style="margin-top: 18px;">
+            <h4>Exclusions ({{ itinerary.exclusions.length }})</h4>
+            <button class="btn-add-mini" (click)="addExclusion()">+ Add</button>
+          </div>
+          <div class="list-item-row" *ngFor="let exc of itinerary.exclusions; let i = index; trackBy: trackByIndex">
+            <span class="bullet-cross">✗</span>
+            <input type="text" class="form-input mini" [(ngModel)]="itinerary.exclusions[i]" />
+            <button class="btn-del-act" (click)="removeExclusion(i)">✕</button>
+          </div>
+        </div>
+
+        <!-- Highlights & Notes -->
+        <div class="notes-editor-section">
+          <div class="section-subhead">
+            <h4>Important Guidelines &amp; Advisory ({{ itinerary.notes.length }})</h4>
+            <button class="btn-add-mini" (click)="addNote()">+ Add Note</button>
+          </div>
+          <div class="list-item-row" *ngFor="let note of itinerary.notes; let i = index; trackBy: trackByIndex">
+            <span class="bullet-dot">•</span>
+            <input type="text" class="form-input mini" [(ngModel)]="itinerary.notes[i]" />
+            <button class="btn-del-act" (click)="removeNote(i)">✕</button>
+          </div>
+        </div>
+
+        <!-- Database Link / Save to Master -->
+        <div class="save-master-card">
+          <div class="section-subhead">
+            <h4><span class="step-badge">3</span> Save to Destination Master</h4>
+          </div>
+          <p class="save-desc">
+            Optionally link this converted itinerary directly into your KaalYatri database as an official Destination &amp; Tour Itinerary:
+          </p>
+          <div class="save-row">
+            <select class="form-input" [(ngModel)]="targetDestinationId">
+              <option value="new">+ Create as New Destination Master</option>
+              <option *ngFor="let dest of destinations" [value]="dest.id">
+                Overwrite existing: #{{ dest.id }} - {{ dest.name }}
+              </option>
+            </select>
+            <button class="btn-save-db" (click)="saveToDestinationMaster()" [disabled]="saving">
+              {{ saving ? 'Saving...' : '💾 Save to Master' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: KaalYatri Theme Template Preview / Raw View -->
+    <main class="preview-panel" [class.mobile-hidden]="activeView === 'builder'">
+      <!-- Preview Controls Bar -->
+      <div class="preview-top-controls no-print">
+        <div class="theme-picker">
+          <span class="picker-label">🎨 Template Palette:</span>
+          <button
+            class="theme-chip"
+            [class.active]="activeTheme === 'royal-gold'"
+            (click)="activeTheme = 'royal-gold'"
+          >
+            👑 Royal Gold (Dark)
+          </button>
+          <button
+            class="theme-chip"
+            [class.active]="activeTheme === 'imperial-parchment'"
+            (click)="activeTheme = 'imperial-parchment'"
+          >
+            📜 Imperial Parchment (Light)
+          </button>
+          <button
+            class="theme-chip"
+            [class.active]="activeTheme === 'cosmic-chronos'"
+            (click)="activeTheme = 'cosmic-chronos'"
+          >
+            🌌 Night Indigo
+          </button>
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn-tool" (click)="copyHtml()" title="Copy HTML to clipboard">
+            📋 Copy HTML
+          </button>
+          <button class="btn-tool" (click)="downloadJson()" title="Download JSON structure">
+            📥 JSON
+          </button>
+          <button class="btn-tool-gold" (click)="printTemplate()" title="Print branded PDF proposal">
+            🖨️ Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- RAW TEXT INSPECTOR (Visible only when activeView === 'raw') -->
+      <div class="raw-text-container" *ngIf="activeView === 'raw'">
+        <div class="raw-header">
+          <h3>Extracted Text from PDF</h3>
+          <button class="btn-primary-gold" (click)="reParseRawText()">
+            🔄 Re-parse &amp; Apply Changes
+          </button>
+        </div>
+        <p class="raw-hint">You can edit the raw text below and click "Re-parse &amp; Apply Changes" to re-extract headings, days, and inclusions.</p>
+        <textarea
+          class="raw-textarea"
+          rows="22"
+          [(ngModel)]="rawExtractedText"
+          placeholder="Extracted PDF text will appear here. You can also paste external itinerary text here..."
+        ></textarea>
+      </div>
+
+      <!-- THE KAALYATRI BRANDED TEMPLATE DOCUMENT RENDERER -->
+      <div
+        id="kaalyatri-template-render"
+        class="kaalyatri-document-wrapper"
+        [class.theme-royal-gold]="activeTheme === 'royal-gold'"
+        [class.theme-imperial-parchment]="activeTheme === 'imperial-parchment'"
+        [class.theme-cosmic-chronos]="activeTheme === 'cosmic-chronos'"
+        *ngIf="activeView !== 'raw'"
+      >
+        <!-- Document Header / Official Letterhead -->
+        <header class="ky-template-header">
+          <div class="ky-brand-block">
+            <div class="ky-logo-wrapper">
+              <img src="assets/Kaalyatri.jpeg" alt="KaalYatri Brand" class="ky-logo-img" />
+            </div>
+            <div class="ky-brand-titles">
+              <span class="ky-brand-name">Kaal<span class="ky-gold-accent">Yatri</span></span>
+              <span class="ky-tagline">Tours &amp; Travels</span>
+              <span class="ky-badge-auth">TOUR ITINERARY</span>
+            </div>
+          </div>
+
+          <div class="ky-doc-meta">
+            <div class="meta-item">
+              <span class="meta-label">DOCUMENT REF:</span>
+              <strong class="meta-val">{{ referenceCode }}</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">CURATED FOR:</span>
+              <strong class="meta-val">VVIP Guest Itinerary</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">24x7 CONCIERGE:</span>
+              <span class="meta-val">+91 98765 43210</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">PORTAL:</span>
+              <span class="meta-val">www.kaalyatri.com</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Golden Divider -->
+        <div class="ky-gold-separator">
+          <span class="ky-ornament">◈ ✦ ◈</span>
+        </div>
+
+        <!-- Tour Hero Showcase -->
+        <section class="ky-tour-hero">
+          <div class="ky-hero-top-badges">
+            <span class="ky-badge-duration">⏱️ {{ itinerary.durationDays }} Days / {{ itinerary.durationNights }} Nights</span>
+            <span class="ky-badge-era">🏛️ {{ itinerary.era || 'Timeless Vedic Era' }}</span>
+            <span class="ky-badge-status">⭐ Handcrafted Experience</span>
+          </div>
+
+          <h2 class="ky-tour-title">{{ itinerary.title }}</h2>
+          <p class="ky-tour-subtitle">{{ itinerary.subtitle }}</p>
+
+          <div class="ky-route-ribbon" *ngIf="itinerary.route">
+            <span class="route-icon">🧭 Route:</span>
+            <span class="route-text">{{ itinerary.route }}</span>
+          </div>
+
+          <!-- Quick Specs Grid -->
+          <div class="ky-specs-strip">
+            <div class="spec-cell">
+              <span class="spec-label">ACCOMMODATION</span>
+              <span class="spec-val">🏨 {{ itinerary.hotelCategory || 'Luxury Heritage Suites' }}</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label">PRIVATE CONVEYANCE</span>
+              <span class="spec-val">🚗 {{ itinerary.vehicleType || 'Dedicated AC Luxury Vehicle' }}</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label">ESTIMATED PROPOSAL</span>
+              <span class="spec-val gold-price">₹{{ itinerary.priceEstimate | number:'1.0-0' }} <small>/ person</small></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Highlights Bar -->
+        <section class="ky-highlights-section" *ngIf="itinerary.highlights && itinerary.highlights.length > 0">
+          <div class="section-title-wrap">
+            <h3 class="ky-section-title">✦ Tour Highlights</h3>
+          </div>
+          <div class="ky-highlights-grid">
+            <div class="ky-highlight-chip" *ngFor="let h of itinerary.highlights">
+              <span class="h-icon">✨</span>
+              <span class="h-text">{{ h }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timeline: Day-by-Day Journey -->
+        <section class="ky-timeline-section">
+          <div class="section-title-wrap">
+            <h3 class="ky-section-title">📜 Day-by-Day Itinerary</h3>
+          </div>
+
+          <div class="ky-timeline">
+            <div class="ky-timeline-node" *ngFor="let day of itinerary.days">
+              <!-- Glow Node Dot -->
+              <div class="ky-timeline-marker">
+                <span class="marker-dot"></span>
+                <span class="marker-number">{{ day.day_number }}</span>
+              </div>
+
+              <!-- Day Content Box -->
+              <div class="ky-day-card">
+                <div class="day-card-header">
+                  <div class="day-badge-col">
+                    <span class="day-counter">DAY {{ day.day_number }}</span>
+                  </div>
+                  <h4 class="day-title-text">{{ day.title }}</h4>
+                </div>
+
+                <p class="day-description-text">{{ day.description }}</p>
+
+                <!-- Activity tags if present -->
+                <div class="day-activities-list" *ngIf="day.activities && day.activities.length > 0">
+                  <span class="act-tag" *ngFor="let act of day.activities">
+                    ◈ {{ act }}
+                  </span>
+                </div>
+
+                <!-- Footer specs: meals & stay -->
+                <div class="day-footer-strip">
+                  <span class="footer-spec meals" *ngIf="day.meals">
+                    <span class="spec-icon">🍽️</span>
+                    <strong>Meal Plan:</strong> {{ day.meals }}
+                  </span>
+                  <span class="footer-spec stay" *ngIf="day.stay">
+                    <span class="spec-icon">🏨</span>
+                    <strong>Night Stay:</strong> {{ day.stay }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inclusions & Exclusions Grid -->
+        <section class="ky-policies-section">
+          <div class="policies-grid">
+            <!-- Inclusions Box -->
+            <div class="policy-card inclusions-card">
+              <div class="policy-header inc">
+                <h4>✓ Inclusions &amp; Privileges</h4>
+                <span class="policy-sub">Services provided by KaalYatri</span>
+              </div>
+              <ul class="policy-list">
+                <li *ngFor="let inc of itinerary.inclusions">
+                  <span class="icon-check">✓</span>
+                  <span>{{ inc }}</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Exclusions Box -->
+            <div class="policy-card exclusions-card">
+              <div class="policy-header exc">
+                <h4>✗ Exclusions</h4>
+                <span class="policy-sub">Not covered in base package</span>
+              </div>
+              <ul class="policy-list">
+                <li *ngFor="let exc of itinerary.exclusions">
+                  <span class="icon-cross">✕</span>
+                  <span>{{ exc }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notes & Advisory -->
+        <section class="ky-advisory-section" *ngIf="itinerary.notes && itinerary.notes.length > 0">
+          <div class="advisory-box">
+            <h4>📌 Sacred Travel Guidelines &amp; Important Notes</h4>
+            <div class="advisory-grid">
+              <div class="advisory-point" *ngFor="let note of itinerary.notes">
+                <span class="point-icon">✦</span>
+                <span class="point-text">{{ note }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Official Seal & Authorized Signatory -->
+        <footer class="ky-template-footer">
+          <div class="footer-seal-block">
+            <div class="official-seal">
+              <div class="seal-inner">
+                <span class="seal-star">✦</span>
+                <span class="seal-text">KAALYATRI</span>
+                <span class="seal-verified">OFFICIAL PROPOSAL</span>
+                <span class="seal-star">✦</span>
+              </div>
+            </div>
+            <div class="seal-details">
+              <strong class="agency-title">Kaalyatri Tours &amp; Travels</strong>
+            </div>
+          </div>
+
+          <div class="footer-sign-block">
+            <div class="signature-line"></div>
+            <span class="sign-name">Authorised Signatory</span>
+            <span class="sign-org">Kaalyatri Tours &amp; Travels</span>
+            <span class="sign-date">Generated: {{ referenceCode }}</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,431 +1,295 @@
-<!-- ============================================================
-     KAALYATRI — home.component.html  (upgraded)
-     ============================================================ -->
-
-<!-- ========== NAV ========== -->
-<!-- <nav class="nav">
-  <div class="nav-inner container">
-    <a class="nav-logo" href="#">
-      <span class="logo-mark">K</span>
-      <span class="logo-text">KaalYatri</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="#destinations">Destinations</a></li>
-      <li><a href="#how">How It Works</a></li>
-      <li><a href="#features">Why Us</a></li>
-      <li><a href="#testimonials">Reviews</a></li>
-    </ul>
-    <button class="nav-cta" (click)="scrollToSearch()">Plan My Trip</button>
-    <button class="nav-burger" (click)="mobileMenuOpen = !mobileMenuOpen" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <div class="nav-mobile" [class.open]="mobileMenuOpen">
-    <a href="#destinations" (click)="mobileMenuOpen=false">Destinations</a>
-    <a href="#how" (click)="mobileMenuOpen=false">How It Works</a>
-    <a href="#features" (click)="mobileMenuOpen=false">Why Us</a>
-    <a href="#testimonials" (click)="mobileMenuOpen=false">Reviews</a>
-  </div>
-</nav> -->
-
-<!-- ========== HERO ========== -->
-<section class="hero" id="hero" #heroSection>
-  <!-- Background slideshow -->
-  <div class="hero-bg-wrap">
-    <div
-      *ngFor="let slide of heroSlides; let i = index"
-      class="hero-bg-slide"
-      [class.active]="heroSlideIndex === i"
-      [style.backgroundImage]="'url(' + slide.img + ')'">
-    </div>
-    <div class="hero-bg-overlay"></div>
+<section class="hero" aria-label="Introduction">
+  <div class="hero-media" aria-hidden="true">
+    <ng-container *ngIf="banners.length; else defaultHeroImage">
+      <img
+        *ngFor="let banner of banners; let i = index"
+        class="hero-img"
+        [class.active]="slideIndex === i"
+        [src]="banner.imageUrl | mediaUrl:'assets/images/hero/kedarnath.jpg':1600"
+        [srcset]="banner.imageUrl | mediaSrcset:[800, 1200, 1920]"
+        sizes="100vw"
+        alt=""
+        [attr.fetchpriority]="i === 0 ? 'high' : null"
+        [attr.loading]="i === 0 ? null : 'lazy'" />
+    </ng-container>
+    <ng-template #defaultHeroImage>
+      <img class="hero-img active" [src]="'assets/images/hero/kedarnath.jpg' | mediaUrl:'':1600" alt="" />
+    </ng-template>
   </div>
 
-  <!-- Slide indicators -->
-  <div class="hero-dots">
-    <button
-      *ngFor="let slide of heroSlides; let i = index"
-      class="hero-dot"
-      [class.active]="heroSlideIndex === i"
-      (click)="heroSlideIndex = i"
-      [attr.aria-label]="'Slide ' + (i+1)">
-    </button>
-  </div>
-
-  <div class="container hero-layout">
-    <!-- Left text -->
-    <div class="hero-copy" appReveal>
-      <span class="pill">
-        <span class="pill-dot"></span>
-        Discover Incredible India
-      </span>
-      <h1>
-        <span class="line-1">Explore the soul</span>
-        <span class="line-2">of India with us.</span>
+  <div class="container hero-content">
+    <!-- Rebuilt when the slide changes, so the text animates in afresh. -->
+    <div class="hero-copy" *ngFor="let banner of [activeBanner]">
+      <p class="hero-eyebrow">{{ banner?.badgeText || data?.content?.heroEyebrow || 'Tours across India' }}</p>
+      <h1 *ngIf="banner; else defaultHeading">
+        <span class="line"><span>{{ banner.title }}</span></span>
+        <span class="line" *ngIf="banner.titleHighlight"><span class="highlight">{{ banner.titleHighlight }}</span></span>
       </h1>
-      <p class="hero-lead">
-        From the sacred peaks of the Himalayas to the sun-washed shores of Goa —
-        handcrafted journeys, expert local guides, and memories that outlast lifetimes.
-      </p>
-      <div class="hero-trust">
-        <div class="trust-stars">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="#c6a43b" *ngFor="let s of [1,2,3,4,5]"><polygon points="7,1 8.8,5.4 13.5,5.7 10,8.7 11.1,13.3 7,10.7 2.9,13.3 4,8.7 0.5,5.7 5.2,5.4"/></svg>
-        </div>
-        <span>8,500+ happy travellers</span>
-        <span class="sep">·</span>
-        <span>50+ destinations</span>
-        <span class="sep">·</span>
-        <span>Trusted since 2016</span>
-      </div>
+      <ng-template #defaultHeading><h1><span class="line"><span>{{ data?.content?.heroTitle || 'Journeys planned around you' }}</span></span></h1></ng-template>
+      <p class="hero-lead">{{ banner?.subtitle || data?.content?.heroSubtitle }}</p>
     </div>
 
-    <!-- Search card -->
-    <div class="search-glass" appReveal>
-      <div class="sg-header">
-        <span class="sg-title">Plan Your Journey</span>
-        <span class="sg-subtitle">Find the perfect trip for you</span>
-      </div>
-      <div class="sg-fields">
-        <div class="sg-field">
-          <label class="sg-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Where to?
-          </label>
-          <select [(ngModel)]="selectedDestination" class="sg-input" (change)="onDestinationChange()">
-            <option [ngValue]="null">Select a destination</option>
-            <option *ngFor="let d of destinations" [ngValue]="d">{{ d.name }} — {{ d.duration }}</option>
-          </select>
-        </div>
-        <div class="sg-divider"></div>
-        <div class="sg-field">
-          <label class="sg-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-            Travellers
-          </label>
-          <select [(ngModel)]="travellersCount" class="sg-input">
-            <option *ngFor="let n of [1,2,3,4,5,6,7,8]" [ngValue]="n">{{ n }} {{ n === 1 ? 'person' : 'people' }}</option>
-          </select>
-        </div>
-        <div class="sg-divider"></div>
-        <div class="sg-field datepicker-wrapper">
-          <label class="sg-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Travel Date
-          </label>
-          <input
-            type="text"
-            class="sg-input"
-            [value]="selectedDateFormatted"
-            placeholder="Pick a date"
-            readonly
-            (click)="toggleCalendar()">
-          <div class="datepicker-calendar" [class.open]="calendarOpen">
-            <div class="calendar-header">
-              <button type="button" class="calendar-nav" (click)="prevMonth()">&#8249;</button>
-              <span>{{ currentMonthName }} {{ currentYear }}</span>
-              <button type="button" class="calendar-nav" (click)="nextMonth()">&#8250;</button>
-            </div>
-            <div class="calendar-weekdays">
-              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-            </div>
-            <div class="calendar-days">
-              <div
-                *ngFor="let day of calendarDays"
-                class="calendar-day"
-                [class.disabled]="day.disabled"
-                [class.selected]="day.selected"
-                [class.empty]="day.date === 0"
-                (click)="selectDate(day)">
-                {{ day.date || '' }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <button class="sg-btn" type="button" (click)="search()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        Find My Trip
-      </button>
-    </div>
-  </div>
-
-  <!-- Floating badges -->
-  <div class="badge-cluster">
-    <div class="fbadge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c6a43b" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.17 10.08 19.79 19.79 0 01.12 1.4 2 2 0 012.1 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
-      <div>
-        <div class="fb-val">24 / 7</div>
-        <div class="fb-lbl">Support</div>
-      </div>
-    </div>
-    <div class="fbadge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c6a43b" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <div>
-        <div class="fb-val">100%</div>
-        <div class="fb-lbl">Insured</div>
-      </div>
-    </div>
-    <div class="fbadge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c6a43b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <div>
-        <div class="fb-val">4.9 / 5</div>
-        <div class="fb-lbl">Rating</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== STATS STRIP ========== -->
-<section class="stats-strip">
-  <div class="container stats-grid">
-    <div class="stat-item" *ngFor="let stat of stats" appReveal>
-      <span class="stat-val">{{ stat.current | number }}<span class="stat-suf">{{ stat.suffix }}</span></span>
-      <span class="stat-lbl">{{ stat.label }}</span>
-    </div>
-  </div>
-</section>
-
-<!-- ========== DESTINATIONS ========== -->
-<section class="section" id="destinations">
-  <div class="container">
-    <div class="section-head" appReveal>
-      <span class="eyebrow-tag">Explore India</span>
-      <h2 class="section-h2">Popular Destinations</h2>
-      <p class="section-sub">Discover the most loved places across incredible India</p>
+    <div class="hero-row">
+    <div class="hero-actions">
+      <ng-container *ngIf="activeBanner?.ctaLink && !isExternalLink(activeBanner?.ctaLink); else externalCta">
+        <a class="btn btn-gold" [routerLink]="activeBanner?.ctaLink">{{ activeBanner?.ctaText || 'Explore tours' }}</a>
+      </ng-container>
+      <ng-template #externalCta>
+        <a *ngIf="activeBanner?.ctaLink; else toursCta" class="btn btn-gold" [href]="activeBanner?.ctaLink" rel="noopener">{{ activeBanner?.ctaText }}</a>
+        <ng-template #toursCta><a class="btn btn-gold" routerLink="/tours">Explore tours</a></ng-template>
+      </ng-template>
+      <a class="btn btn-outline-light" routerLink="/contact">Talk to our team</a>
     </div>
 
-    <div class="filter-bar" appReveal>
+    <div class="hero-dots" *ngIf="banners.length > 1">
       <button
-        *ngFor="let chip of filterChips"
         type="button"
-        class="fchip"
-        [class.active]="activeFilter === chip.id"
-        (click)="setFilter(chip.id)">
-        {{ chip.label }}
-        <span class="fchip-cnt">{{ getCountByCategory(chip.id) }}</span>
+        *ngFor="let banner of banners; let i = index"
+        [class.active]="slideIndex === i"
+        (click)="goToSlide(i)"
+        [attr.aria-label]="'Show slide ' + (i + 1) + ': ' + banner.title"
+        [attr.aria-current]="slideIndex === i"></button>
+    </div>
+    </div>
+
+    <form class="search" role="search" (ngSubmit)="submitSearch()">
+      <div class="search-field search-where">
+        <app-icon name="search" size="20"></app-icon>
+        <div class="search-control">
+          <label for="home-search">Where to</label>
+          <input
+            id="home-search"
+            name="search"
+            type="search"
+            autocomplete="off"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchInput()"
+            (focus)="suggestionsOpen = suggestions.regions.length + suggestions.packages.length > 0"
+            (keydown.escape)="suggestionsOpen = false"
+            [placeholder]="data?.content?.searchPlaceholder || 'Where would you like to go?'" />
+        </div>
+        <div class="suggestions" *ngIf="suggestionsOpen">
+          <ng-container *ngIf="suggestions.regions.length">
+            <p class="suggestion-title">Destinations</p>
+            <a *ngFor="let region of suggestions.regions" [routerLink]="['/destinations', region.slug]">
+              <app-icon name="pin" size="17"></app-icon>
+              <span>{{ region.name }}</span>
+              <small>{{ region.packageCount }} {{ region.packageCount === 1 ? 'tour' : 'tours' }}</small>
+            </a>
+          </ng-container>
+          <ng-container *ngIf="suggestions.packages.length">
+            <p class="suggestion-title">Tours</p>
+            <a *ngFor="let tour of suggestions.packages" [routerLink]="['/tours', tour.slug]">
+              <img [src]="tour.imageUrl | mediaUrl:undefined:160" alt="" width="42" height="42" loading="lazy" />
+              <span>{{ tour.name | namePart }}</span>
+              <small>{{ tour.priceInr | inr }}</small>
+            </a>
+          </ng-container>
+        </div>
+      </div>
+  
+      <div class="search-field">
+        <app-icon name="mountain" size="20"></app-icon>
+        <div class="search-control">
+          <span class="search-label" id="home-category-label">Trip type</span>
+          <app-select name="category" variant="bare" triggerId="home-category" labelledBy="home-category-label" [options]="categoryOptions" [(ngModel)]="searchCategory"></app-select>
+        </div>
+      </div>
+  
+      <div class="search-field">
+        <app-icon name="clock" size="20"></app-icon>
+        <div class="search-control">
+          <span class="search-label" id="home-duration-label">Duration</span>
+          <app-select name="duration" variant="bare" triggerId="home-duration" labelledBy="home-duration-label" [options]="durationOptions" [(ngModel)]="searchDuration"></app-select>
+        </div>
+      </div>
+  
+      <button class="btn btn-ink search-submit" type="submit">
+        <app-icon name="search" size="19"></app-icon> Search tours
       </button>
-    </div>
-
-    <div *ngIf="loading" class="spinner-wrap"><div class="spinner"></div></div>
-
-    <div class="dest-grid" *ngIf="!loading">
-      <article
-        class="dcard"
-        *ngFor="let dest of filteredDestinations"
-        (click)="viewDestination(dest)"
-        appReveal>
-        <div class="dcard-img-wrap">
-          <img
-            [src]="dest.imageUrl"
-            [alt]="dest.name"
-            class="dcard-img"
-            loading="lazy"
-            onerror="this.src='https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=80'">
-          <div class="dcard-overlay">
-            <span class="dcard-cat">{{ dest.category }}</span>
-          </div>
-          <div class="dcard-badge">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="#c6a43b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            {{ dest.rating }}
-          </div>
-        </div>
-        <div class="dcard-body">
-          <div class="dcard-meta">
-            <span class="dcard-location">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              {{ dest.location }}
-            </span>
-            <span class="dcard-duration">{{ dest.duration }}</span>
-          </div>
-          <h3 class="dcard-name">{{ dest.name }}</h3>
-          <p class="dcard-desc">{{ dest.description }}</p>
-          <div class="dcard-footer">
-            <div class="dcard-price">
-              <span class="price-from">from</span>
-              <span class="price-amt">{{ dest.price }}</span>
-              <span class="price-pp">/ person</span>
-            </div>
-            <button class="dcard-btn" (click)="viewDestination(dest); $event.stopPropagation()">
-              View
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <div *ngIf="!loading && filteredDestinations.length === 0" class="empty-state">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#c6a43b" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <p>No destinations found. Try another category.</p>
-    </div>
+    </form>
   </div>
 </section>
 
-<!-- ========== HOW IT WORKS ========== -->
-<section class="section how-section" id="how">
-  <div class="container">
-    <div class="section-head" appReveal>
-      <span class="eyebrow-tag">Simple Process</span>
-      <h2 class="section-h2">Your trip in 4 easy steps</h2>
-      <p class="section-sub">From dream to departure — we handle everything</p>
+<div class="ticker" *ngIf="data?.featuredRegions?.length" aria-hidden="true">
+  <div class="ticker-track">
+    <ng-container *ngFor="let round of [1, 2]">
+      <span *ngFor="let region of data?.featuredRegions">{{ region.name }}</span>
+    </ng-container>
+  </div>
+</div>
+
+<div class="alert alert-error container load-error" *ngIf="loadFailed" role="alert">
+  We could not load our tours just now. Please refresh the page, or contact us directly.
+</div>
+
+<div class="spinner-wrap" *ngIf="!data && !loadFailed"><div class="spinner" role="status" aria-label="Loading"></div></div>
+
+<ng-container *ngIf="data as home">
+  <section class="stats" *ngIf="home.stats.packagesCount" aria-label="Kaalyatri in numbers">
+    <div class="container stats-row">
+      <div><strong [appCountUp]="home.stats.packagesCount"></strong><span>Tour packages</span></div>
+      <div><strong [appCountUp]="home.stats.destinationsCount"></strong><span>Destinations</span></div>
+      <div *ngIf="home.stats.reviewsCount && home.stats.averageRating">
+        <strong><span [appCountUp]="home.stats.averageRating" [decimals]="1"></span><small>/5</small></strong><span>From {{ home.stats.reviewsCount }} traveller reviews</span>
+      </div>
     </div>
-    <div class="steps-track" *ngIf="steps">
-      <div class="step-node" *ngFor="let step of steps; let i = index; let last = last" appReveal>
-        <div class="step-card">
-          <div class="step-num-wrap">
-            <span class="step-num">{{ i + 1 }}</span>
-          </div>
-          <div class="step-icon-wrap">
-            <svg [innerHTML]="step.svgPath" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"></svg>
-          </div>
+  </section>
+
+  <section class="section" *ngIf="home.featuredRegions.length" id="destinations">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head" appReveal>
+          <span class="eyebrow">{{ home.content.destinationsEyebrow }}</span>
+          <h2>{{ home.content.destinationsTitle }}</h2>
+          <p>{{ home.content.destinationsSubtitle }}</p>
+        </div>
+        <a class="link-arrow" routerLink="/destinations">All destinations <app-icon name="arrow-right" size="17"></app-icon></a>
+      </div>
+      <div class="mosaic">
+        <app-region-card
+          *ngFor="let region of home.featuredRegions.slice(0, 5); let i = index"
+          [region]="region"
+          [large]="i === 0"
+          [class.mosaic-large]="i === 0"
+          appReveal></app-region-card>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sand" *ngIf="home.featuredPackages.length" id="popular">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head" appReveal>
+          <span class="eyebrow">{{ home.content.packagesEyebrow }}</span>
+          <h2>{{ home.content.packagesTitle }}</h2>
+          <p>{{ home.content.packagesSubtitle }}</p>
+        </div>
+        <a class="link-arrow" routerLink="/tours">All tours <app-icon name="arrow-right" size="17"></app-icon></a>
+      </div>
+      <div class="card-grid">
+        <app-tour-card *ngFor="let tour of home.featuredPackages.slice(0, 6)" [tour]="tour" appReveal></app-tour-card>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tours-by-type" *ngIf="home.domesticPackages.length || home.internationalPackages.length">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head" appReveal>
+          <span class="eyebrow">Find your tour</span>
+          <h2>{{ home.internationalPackages.length ? 'Domestic and international tours' : 'Tours across India' }}</h2>
+        </div>
+        <div class="type-tabs" role="tablist" *ngIf="home.internationalPackages.length && home.domesticPackages.length">
+          <button type="button" role="tab" class="chip" [class.active]="tourTab === 'domestic'" [attr.aria-selected]="tourTab === 'domestic'" (click)="tourTab = 'domestic'">Domestic</button>
+          <button type="button" role="tab" class="chip" [class.active]="tourTab === 'international'" [attr.aria-selected]="tourTab === 'international'" (click)="tourTab = 'international'">International</button>
+        </div>
+      </div>
+      <div class="category-row" *ngIf="visibleCategories.length">
+        <a class="chip" *ngFor="let category of visibleCategories" routerLink="/tours" [queryParams]="{ category: category.slug }">
+          {{ category.name }} <span class="chip-count">{{ category.count }}</span>
+        </a>
+      </div>
+      <div class="card-grid">
+        <app-tour-card *ngFor="let tour of activeTours.slice(0, 6)" [tour]="tour"></app-tour-card>
+      </div>
+      <div class="center-action">
+        <a class="btn btn-outline" routerLink="/tours" [queryParams]="{ type: tourTab }">View all {{ tourTab }} tours</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-ink" *ngIf="home.features.length" id="why-us">
+    <div class="container">
+      <div class="section-head" appReveal>
+        <span class="eyebrow">{{ home.content.whyEyebrow }}</span>
+        <h2>{{ home.content.whyTitle }}</h2>
+      </div>
+      <div class="features">
+        <div class="feature" *ngFor="let feature of home.features" appReveal>
+          <app-icon [name]="feature.iconType" size="30" [stroke]="1.5"></app-icon>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.text }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="home.content.howSteps?.length" id="how-it-works">
+    <div class="container">
+      <div class="section-head" appReveal>
+        <span class="eyebrow">{{ home.content.howEyebrow }}</span>
+        <h2>{{ home.content.howTitle }}</h2>
+      </div>
+      <ol class="route">
+        <li *ngFor="let step of home.content.howSteps; let i = index" appReveal>
+          <span class="route-stop">{{ i + 1 }}</span>
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-sand" *ngIf="home.testimonials.length" id="testimonials">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head" appReveal>
+          <span class="eyebrow">{{ home.content.testimonialsEyebrow }}</span>
+          <h2>{{ home.content.testimonialsTitle }}</h2>
         </div>
-        <div class="step-connector" *ngIf="!last"></div>
+        <div class="track-controls" *ngIf="home.testimonials.length > 2">
+          <button type="button" (click)="scrollTestimonials(-1)" aria-label="Previous testimonials"><app-icon name="chevron-left" size="22"></app-icon></button>
+          <button type="button" (click)="scrollTestimonials(1)" aria-label="Next testimonials"><app-icon name="chevron-right" size="22"></app-icon></button>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== WHY CHOOSE US ========== -->
-<section class="section features-section" id="features">
-  <div class="container">
-    <div class="section-head" appReveal>
-      <span class="eyebrow-tag">Why Us</span>
-      <h2 class="section-h2">Travel with confidence</h2>
-      <p class="section-sub">Six reasons thousands of travellers choose KaalYatri</p>
-    </div>
-    <div class="feat-grid">
-      <div class="feat-card" *ngFor="let f of features; let i = index" appReveal [style.animation-delay]="(i * 80) + 'ms'">
-        <div class="feat-icon-bg">
-          <svg [innerHTML]="f.svgPath" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
-        </div>
-        <h3>{{ f.title }}</h3>
-        <p>{{ f.text }}</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== GALLERY STRIP ========== -->
-<section class="gallery-strip">
-  <div class="gallery-inner">
-    <div class="gallery-item" *ngFor="let img of galleryImages">
-      <img [src]="img.url" [alt]="img.label" loading="lazy">
-      <span class="gallery-label">{{ img.label }}</span>
-    </div>
-  </div>
-</section>
-
-<!-- ========== TESTIMONIALS ========== -->
-<section class="section testimonials-section" id="testimonials">
-  <div class="container">
-    <div class="section-head" appReveal>
-      <span class="eyebrow-tag">Testimonials</span>
-      <h2 class="section-h2">What our travellers say</h2>
-      <p class="section-sub">Real stories from real people who explored India with us</p>
-    </div>
-    <div class="testi-grid">
-      <div class="tcard" *ngFor="let t of testimonials; let i = index" appReveal [style.animation-delay]="(i * 80) + 'ms'">
-        <div class="tcard-quote">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="#c6a43b" opacity="0.2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-        </div>
-        <p class="tcard-text">"{{ t.quote }}"</p>
-        <div class="tcard-stars">
-          <svg *ngFor="let s of [1,2,3,4,5]" width="13" height="13" viewBox="0 0 24 24" fill="#c6a43b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <div class="tcard-author">
-          <div class="tcard-avatar">{{ t.name.charAt(0) }}</div>
-          <div>
-            <div class="tcard-name">{{ t.name }}</div>
-            <div class="tcard-city">{{ t.city }}</div>
+      <div class="testimonials" #testimonialTrack tabindex="0" role="group" aria-label="Traveller testimonials">
+        <figure class="testimonial" *ngFor="let item of home.testimonials">
+          <div class="stars" [attr.aria-label]="item.rating + ' out of 5'">
+            <app-icon *ngFor="let star of stars(item.rating)" name="star" size="16"></app-icon>
           </div>
+          <blockquote>{{ item.quote }}</blockquote>
+          <figcaption>
+            <span class="avatar" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+            <span>
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.city }}<ng-container *ngIf="item.tourName"> · {{ item.tourName }}</ng-container></small>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="galleryPhotos.length" id="gallery">
+    <div class="container">
+      <div class="section-head" appReveal>
+        <span class="eyebrow">{{ home.content.galleryEyebrow }}</span>
+        <h2>{{ home.content.galleryTitle }}</h2>
+      </div>
+      <app-gallery [photos]="galleryPhotos"></app-gallery>
+    </div>
+  </section>
+
+  <section class="section section-sand" id="enquire">
+    <div class="container enquire-grid">
+      <div class="faq-col" *ngIf="home.faqs.length">
+        <span class="eyebrow">{{ home.content.faqEyebrow }}</span>
+        <h2>{{ home.content.faqTitle }}</h2>
+        <div class="faq" *ngFor="let faq of home.faqs; let i = index" [class.open]="openFaq === i">
+          <button type="button" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq === i">
+            <span>{{ faq.q }}</span>
+            <app-icon name="chevron-down" size="20"></app-icon>
+          </button>
+          <div class="faq-answer" *ngIf="openFaq === i"><p>{{ faq.a }}</p></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== FAQ ========== -->
-<section class="section faq-section" id="faq">
-  <div class="container faq-layout">
-    <div class="faq-left" appReveal>
-      <span class="eyebrow-tag">FAQ</span>
-      <h2 class="section-h2 left">Got questions?</h2>
-      <p class="section-sub left">We have honest answers to everything you need to know before you travel.</p>
-      <img
-        src="https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=480&q=80"
-        alt="India travel"
-        class="faq-img"
-        loading="lazy">
-    </div>
-    <div class="faq-right">
-      <div
-        class="faq-item"
-        *ngFor="let faq of faqs; let i = index"
-        [class.open]="faq.open"
-        appReveal>
-        <button class="faq-q" (click)="toggleFaq(i)">
-          <span>{{ faq.q }}</span>
-          <span class="faq-toggle">
-            <svg *ngIf="!faq.open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <svg *ngIf="faq.open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c6a43b" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </span>
-        </button>
-        <div class="faq-a" [class.visible]="faq.open">
-          <p>{{ faq.a }}</p>
-        </div>
+      <div class="enquiry-card">
+        <span class="eyebrow">{{ home.content.enquiryEyebrow }}</span>
+        <h2>{{ home.content.enquiryTitle }}</h2>
+        <p class="enquiry-sub">{{ home.content.enquirySubtitle }}</p>
+        <app-enquiry-form></app-enquiry-form>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ========== CTA ========== -->
-<section class="cta-section">
-  <div class="cta-bg" style="background-image: url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1600&q=80')"></div>
-  <div class="cta-overlay"></div>
-  <div class="cta-inner container" appReveal>
-    <span class="eyebrow-tag light">Start Your Journey</span>
-    <h2>Ready for your next great adventure?</h2>
-    <p>Weekly departures from all major Indian cities. Limited seats — book early.</p>
-    <div class="cta-btns">
-      <button class="btn-gold" (click)="scrollToSearch()">Book a Trip</button>
-      <button class="btn-ghost" (click)="contactUs()">Contact Us</button>
-    </div>
-  </div>
-</section>
-
-<!-- ========== FOOTER ========== -->
-<footer class="footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <div class="footer-logo">
-        <span class="logo-mark">K</span>
-        <span class="logo-text">KaalYatri</span>
-      </div>
-      <p>Crafting unforgettable journeys across incredible India since 2016.</p>
-    </div>
-    <div class="footer-links">
-      <span class="footer-head">Destinations</span>
-      <a href="#">Kedarnath</a>
-      <a href="#">Kerala Backwaters</a>
-      <a href="#">Goa Beaches</a>
-      <a href="#">Jaipur</a>
-    </div>
-    <div class="footer-links">
-      <span class="footer-head">Company</span>
-      <a href="#">About Us</a>
-      <a href="#">Blog</a>
-      <a href="#">Careers</a>
-      <a href="#">Contact</a>
-    </div>
-    <div class="footer-links">
-      <span class="footer-head">Contact</span>
-      <a href="tel:+919876543210">+91 98765 43210</a>
-      <a href="mailto:hello&#64;kaalyatri.com">hello&#64;kaalyatri.com</a>
-    </div>
-  </div>
-  <div class="footer-bottom container">
-    <p>© 2024 KaalYatri. All rights reserved. | Travel beyond boundaries.</p>
-  </div>
-</footer>
+  </section>
+</ng-container>

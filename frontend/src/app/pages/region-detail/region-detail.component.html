@@ -1,0 +1,77 @@
+<div class="spinner-wrap loading" *ngIf="loading"><div class="spinner" role="status" aria-label="Loading"></div></div>
+
+<section class="section not-found" *ngIf="notFound">
+  <div class="container empty-state">
+    <h1>We could not find that destination</h1>
+    <p>It may have moved. Have a look at all the places we travel to.</p>
+    <a class="btn btn-ink" routerLink="/destinations">All destinations</a>
+  </div>
+</section>
+
+<ng-container *ngIf="region as r">
+  <section class="photo-hero">
+    <img
+      [src]="r.imageUrl | mediaUrl:undefined:1600"
+      [srcset]="r.imageUrl | mediaSrcset:[800, 1200, 1920]"
+      sizes="100vw"
+      alt=""
+      fetchpriority="high" />
+    <a class="hero-credit" *ngIf="r.imageCredit" [href]="r.imageSourceUrl" target="_blank" rel="noopener nofollow">{{ r.imageCredit }}</a>
+    <div class="container photo-hero-text">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/destinations">Destinations</a></li>
+          <li aria-current="page">{{ r.name }}</li>
+        </ol>
+      </nav>
+      <h1>{{ r.name }}</h1>
+      <p *ngIf="r.tagline">{{ r.tagline }}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-grid">
+      <div>
+        <span class="eyebrow">About {{ r.name }}</span>
+        <p class="lead" *ngIf="r.description">{{ r.description }}</p>
+        <ng-container *ngIf="infoParagraphs.length">
+          <h2>Travel information</h2>
+          <p *ngFor="let paragraph of infoParagraphs">{{ paragraph }}</p>
+        </ng-container>
+        <ng-container *ngIf="r.highlights.length">
+          <h2>Highlights</h2>
+          <ul class="tick-list">
+            <li *ngFor="let highlight of r.highlights"><app-icon name="check" size="18"></app-icon>{{ highlight }}</li>
+          </ul>
+        </ng-container>
+      </div>
+
+      <aside class="facts" aria-label="Quick facts">
+        <div *ngIf="r.bestTime"><app-icon name="sun"></app-icon><span>Best time to visit</span><strong>{{ r.bestTime }}</strong></div>
+        <div *ngIf="r.idealDuration"><app-icon name="clock"></app-icon><span>Ideal trip length</span><strong>{{ r.idealDuration }}</strong></div>
+        <div><app-icon name="pin"></app-icon><span>Country</span><strong>{{ r.country }}</strong></div>
+        <div *ngIf="r.startingPrice"><app-icon name="price"></app-icon><span>Tours from</span><strong>{{ r.startingPrice | inr }} per person</strong></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-sand" id="tours">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Available tours</span>
+        <h2>{{ r.packages.length }} {{ r.packages.length === 1 ? 'tour' : 'tours' }} in {{ r.name }}</h2>
+      </div>
+      <div class="card-grid" *ngIf="r.packages.length; else noTours">
+        <app-tour-card *ngFor="let tour of r.packages" [tour]="tour"></app-tour-card>
+      </div>
+      <ng-template #noTours>
+        <div class="empty-state">
+          <h3>We can plan this trip for you</h3>
+          <p>There is no fixed tour here at the moment, but our team can put one together.</p>
+          <a class="btn btn-ink" routerLink="/contact">Send an enquiry</a>
+        </div>
+      </ng-template>
+    </div>
+  </section>
+</ng-container>

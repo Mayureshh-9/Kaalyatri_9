@@ -1,0 +1,3098 @@
+<div class="admin-layout">
+  <!-- Toast alert -->
+  <div class="admin-toast" *ngIf="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <!-- Left Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark">
+        <img [src]="'assets/Kaalyatri.jpeg' | mediaUrl:'':160" alt="Kaalyatri" />
+      </div>
+      <div class="brand-info">
+        <span class="brand-title">Kaal<span class="text-gold">Yatri</span></span>
+        <span class="brand-tag">Admin Panel</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Overview</div>
+
+      <button class="nav-item" *ngIf="canSee('overview')" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+
+      <div class="nav-section-title" *ngIf="canSee('bookings')">Customers</div>
+
+      <button class="nav-item" *ngIf="canSee('bookings')" [class.active]="activeTab === 'bookings'" (click)="setTab('bookings')">
+        <span class="nav-icon">🎫</span>
+        <span class="nav-label">Booking Requests</span>
+        <span class="nav-badge" *ngIf="stats.newBookings">{{ stats.newBookings }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('enquiries')" [class.active]="activeTab === 'enquiries'" (click)="setTab('enquiries')">
+        <span class="nav-icon">✉️</span>
+        <span class="nav-label">Enquiries</span>
+        <span class="nav-badge" *ngIf="stats.newEnquiries">{{ stats.newEnquiries }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('call-entry')" [class.active]="activeTab === 'call-entry'" (click)="setTab('call-entry')">
+        <span class="nav-icon">📞</span>
+        <span class="nav-label">Call Log</span>
+        <span class="nav-badge" *ngIf="calls.length">{{ calls.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('quotation')" [class.active]="activeTab === 'quotation'" (click)="setTab('quotation')">
+        <span class="nav-icon">📜</span>
+        <span class="nav-label">Quotations</span>
+        <span class="nav-badge" *ngIf="quotations.length">{{ quotations.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('subscribers')" [class.active]="activeTab === 'subscribers'" (click)="setTab('subscribers')">
+        <span class="nav-icon">📮</span>
+        <span class="nav-label">Newsletter</span>
+      </button>
+
+      <div class="nav-section-title" *ngIf="canSee('destinations')">Tours</div>
+
+      <button class="nav-item" *ngIf="canSee('regions')" [class.active]="activeTab === 'regions'" (click)="setTab('regions')">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">Destinations</span>
+        <span class="nav-badge" *ngIf="stats.regions">{{ stats.regions }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('destinations')" [class.active]="activeTab === 'destinations'" (click)="setTab('destinations')">
+        <span class="nav-icon">🏔️</span>
+        <span class="nav-label">Tour Packages</span>
+        <span class="nav-badge" *ngIf="destinations.length">{{ destinations.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('departures')" [class.active]="activeTab === 'departures'" (click)="setTab('departures')">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Dates &amp; Availability</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('itineraries')" [class.active]="activeTab === 'itineraries'" (click)="setTab('itineraries')">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Itineraries &amp; Spots</span>
+        <span class="nav-badge" *ngIf="allItineraries.length">{{ allItineraries.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('package-photos')" [class.active]="activeTab === 'package-photos'" (click)="setTab('package-photos')">
+        <span class="nav-icon">🖼️</span>
+        <span class="nav-label">Tour Photos</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('documents')" [class.active]="activeTab === 'documents'" (click)="setTab('documents')">
+        <span class="nav-icon">📄</span>
+        <span class="nav-label">Documents</span>
+        <span class="nav-badge" *ngIf="documents.length">{{ documents.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('categories')" [class.active]="activeTab === 'categories'" (click)="setTab('categories')">
+        <span class="nav-icon">🧭</span>
+        <span class="nav-label">Trip Categories</span>
+        <span class="nav-badge" *ngIf="categories.length">{{ categories.length }}</span>
+      </button>
+
+      <div class="nav-section-title" *ngIf="canSee('banners')">Website Content</div>
+
+      <button class="nav-item" *ngIf="canSee('homepage-master')" [class.active]="activeTab === 'homepage-master'" (click)="setTab('homepage-master')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home Page Text</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('banners')" [class.active]="activeTab === 'banners'" (click)="setTab('banners')">
+        <span class="nav-icon">🌄</span>
+        <span class="nav-label">Home Page Banners</span>
+        <span class="nav-badge" *ngIf="banners.length">{{ banners.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('gallery')" [class.active]="activeTab === 'gallery'" (click)="setTab('gallery')">
+        <span class="nav-icon">📸</span>
+        <span class="nav-label">Photo Gallery</span>
+        <span class="nav-badge" *ngIf="gallery.length">{{ gallery.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('reviews')" [class.active]="activeTab === 'reviews'" (click)="setTab('reviews')">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-label">Reviews</span>
+        <span class="nav-badge" *ngIf="stats.pendingReviews">{{ stats.pendingReviews }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('testimonials')" [class.active]="activeTab === 'testimonials'" (click)="setTab('testimonials')">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Testimonials</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('features')" [class.active]="activeTab === 'features'" (click)="setTab('features')">
+        <span class="nav-icon">✅</span>
+        <span class="nav-label">Why Choose Us</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('faqs')" [class.active]="activeTab === 'faqs'" (click)="setTab('faqs')">
+        <span class="nav-icon">❓</span>
+        <span class="nav-label">FAQs</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('policies-master')" [class.active]="activeTab === 'policies-master'" (click)="setTab('policies-master')">
+        <span class="nav-icon">📑</span>
+        <span class="nav-label">Policy Pages</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('seo-master')" [class.active]="activeTab === 'seo-master'" (click)="setTab('seo-master')">
+        <span class="nav-icon">🔍</span>
+        <span class="nav-label">SEO Settings</span>
+      </button>
+
+      <div class="nav-section-title" *ngIf="canSee('itineraries')">Tools</div>
+
+      <a routerLink="/admin/itinerary-converter" class="nav-item" style="text-decoration: none;" *ngIf="canSee('itineraries')">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">PDF Itinerary Converter</span>
+      </a>
+
+      <div class="nav-section-title" *ngIf="canSee('header-master')">Site Details</div>
+
+      <button class="nav-item" *ngIf="canSee('header-master')" [class.active]="activeTab === 'header-master'" (click)="setTab('header-master')">
+        <span class="nav-icon">🌐</span>
+        <span class="nav-label">Header</span>
+      </button>
+
+      <button class="nav-item" *ngIf="canSee('footer-master')" [class.active]="activeTab === 'footer-master'" (click)="setTab('footer-master')">
+        <span class="nav-icon">🦶</span>
+        <span class="nav-label">Footer</span>
+      </button>
+
+      <button class="nav-item" *ngIf="canSee('about-master')" [class.active]="activeTab === 'about-master'" (click)="setTab('about-master')">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">About Page</span>
+      </button>
+
+      <button class="nav-item" *ngIf="canSee('contact-master')" [class.active]="activeTab === 'contact-master'" (click)="setTab('contact-master')">
+        <span class="nav-icon">📞</span>
+        <span class="nav-label">Contact Details</span>
+      </button>
+
+      <div class="nav-section-title">Administration</div>
+
+      <button class="nav-item" *ngIf="canSee('users')" [class.active]="activeTab === 'users'" (click)="setTab('users')">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Staff &amp; Users</span>
+        <span class="nav-badge" *ngIf="users.length">{{ users.length }}</span>
+      </button>
+      <button class="nav-item" *ngIf="canSee('account')" [class.active]="activeTab === 'account'" (click)="setTab('account')">
+        <span class="nav-icon">🔑</span>
+        <span class="nav-label">My Account</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" *ngIf="currentAdmin">
+        <div class="user-avatar">{{ currentAdmin.fullName.charAt(0) }}</div>
+        <div class="user-meta">
+          <span class="user-name">{{ currentAdmin.fullName }}</span>
+          <span class="user-role">{{ roleLabel }}</span>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a routerLink="/" class="btn-live-site" target="_blank" title="View public website">
+          🌐 Live Site
+        </a>
+        <button class="btn-logout" (click)="logout()" title="Logout">
+          🚪 Logout
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="admin-main">
+    <!-- Top Header -->
+    <header class="admin-topbar">
+      <div class="topbar-title">
+        <h1 *ngIf="activeTab === 'overview'">Dashboard</h1>
+        <h1 *ngIf="activeTab === 'regions'">Destinations</h1>
+        <h1 *ngIf="activeTab === 'departures'">Dates &amp; Availability</h1>
+        <h1 *ngIf="activeTab === 'package-photos'">Tour Photos</h1>
+        <h1 *ngIf="activeTab === 'enquiries'">Enquiries</h1>
+        <h1 *ngIf="activeTab === 'reviews'">Reviews</h1>
+        <h1 *ngIf="activeTab === 'testimonials'">Testimonials</h1>
+        <h1 *ngIf="activeTab === 'features'">Why Choose Us</h1>
+        <h1 *ngIf="activeTab === 'faqs'">FAQs</h1>
+        <h1 *ngIf="activeTab === 'subscribers'">Newsletter Subscribers</h1>
+        <h1 *ngIf="activeTab === 'homepage-master'">Home Page Text</h1>
+        <h1 *ngIf="activeTab === 'seo-master'">SEO Settings</h1>
+        <h1 *ngIf="activeTab === 'policies-master'">Policy Pages</h1>
+        <h1 *ngIf="activeTab === 'account'">My Account</h1>
+        <h1 *ngIf="activeTab === 'destinations'">Tour Packages</h1>
+        <h1 *ngIf="activeTab === 'itineraries'">Itineraries &amp; Spots</h1>
+        <h1 *ngIf="activeTab === 'documents'">Documents</h1>
+        <h1 *ngIf="activeTab === 'users'">Staff &amp; Users</h1>
+        <h1 *ngIf="activeTab === 'banners'">Home Page Banners</h1>
+        <h1 *ngIf="activeTab === 'categories'">Trip Categories</h1>
+        <h1 *ngIf="activeTab === 'gallery'">Photo Gallery</h1>
+        <h1 *ngIf="activeTab === 'bookings'">Booking Requests</h1>
+        <h1 *ngIf="activeTab === 'call-entry'">Call Log</h1>
+        <h1 *ngIf="activeTab === 'quotation'">Quotations</h1>
+        <h1 *ngIf="activeTab === 'header-master'">Header</h1>
+        <h1 *ngIf="activeTab === 'footer-master'">Footer</h1>
+        <h1 *ngIf="activeTab === 'about-master'">About Page</h1>
+        <h1 *ngIf="activeTab === 'contact-master'">Contact Details</h1>
+        <span class="subtitle">Changes you save here appear on the website straight away</span>
+      </div>
+
+      <div class="topbar-actions">
+        <a
+          *ngIf="activeTab === 'destinations'"
+          routerLink="/admin/itinerary-converter"
+          class="btn-primary-action"
+          style="background: rgba(245, 197, 66, 0.15); color: #f5c542; border: 1px solid rgba(245, 197, 66, 0.4); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+          ⚡ Convert PDF Itinerary
+        </a>
+        <button
+          *ngIf="activeTab === 'destinations'"
+          class="btn-primary-action"
+          (click)="openCreateModal('destinations')">
+          + Add New Destination
+        </button>
+        <button
+          *ngIf="activeTab === 'itineraries'"
+          class="btn-primary-action"
+          (click)="openItinModal('create')">
+          + Add Day to Itinerary
+        </button>
+        <button
+          *ngIf="activeTab === 'documents'"
+          class="btn-primary-action"
+          (click)="openCreateModal('documents')">
+          + Upload Document
+        </button>
+        <button
+          *ngIf="activeTab === 'users'"
+          class="btn-primary-action"
+          (click)="openCreateModal('users')">
+          + Add New User
+        </button>
+        <button
+          *ngIf="activeTab === 'banners'"
+          class="btn-primary-action"
+          (click)="openCreateModal('banners')">
+          + Add New Banner
+        </button>
+        <button
+          *ngIf="activeTab === 'categories'"
+          class="btn-primary-action"
+          (click)="openCreateModal('categories')">
+          + Add New Category
+        </button>
+        <button
+          *ngIf="activeTab === 'gallery'"
+          class="btn-primary-action"
+          (click)="openCreateModal('gallery')">
+          + Add Photo
+        </button>
+        <button
+          *ngIf="activeTab === 'call-entry'"
+          class="btn-primary-action"
+          (click)="openCreateModal('call-entry')">
+          + Log New Call
+        </button>
+        <button
+          *ngIf="activeTab === 'quotation'"
+          class="btn-primary-action"
+          (click)="openCreateModal('quotation')">
+          + Generate Quotation
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab 1: Overview -->
+    <section class="tab-pane" *ngIf="activeTab === 'overview'">
+      <!-- Stats Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card" *ngIf="canSee('bookings')" (click)="setTab('bookings')">
+          <div class="kpi-icon">🔔</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.newBookings || 0 }}</span>
+            <span class="kpi-label">New Booking Requests</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" *ngIf="canSee('enquiries')" (click)="setTab('enquiries')">
+          <div class="kpi-icon">✉️</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.newEnquiries || 0 }}</span>
+            <span class="kpi-label">New Enquiries</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" *ngIf="canSee('reviews')" (click)="setTab('reviews')">
+          <div class="kpi-icon">⭐</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.pendingReviews || 0 }}</span>
+            <span class="kpi-label">Reviews to Approve</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('destinations')">
+          <div class="kpi-icon">🏔️</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.destinations }}</span>
+            <span class="kpi-label">Tour Packages</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('bookings')">
+          <div class="kpi-icon">🎫</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.bookings }}</span>
+            <span class="kpi-label">All Booking Requests</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('documents')">
+          <div class="kpi-icon">📄</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.documents }}</span>
+            <span class="kpi-label">Travel Documents</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('users')">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.users }}</span>
+            <span class="kpi-label">Registered Users</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('banners')">
+          <div class="kpi-icon">🖼️</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.banners }}</span>
+            <span class="kpi-label">Hero Slides</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+
+        <div class="kpi-card" (click)="setTab('gallery')">
+          <div class="kpi-icon">📸</div>
+          <div class="kpi-data">
+            <span class="kpi-value">{{ stats.gallery }}</span>
+            <span class="kpi-label">Gallery Photos</span>
+          </div>
+          <span class="kpi-arrow">→</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions & Status -->
+      <div class="overview-split">
+        <div class="panel-box">
+          <div class="panel-head">
+            <h3>⚡ Quick Master Actions</h3>
+          </div>
+          <div class="quick-links-grid">
+            <a routerLink="/admin/itinerary-converter" class="quick-btn" style="text-decoration: none; border-color: rgba(245, 197, 66, 0.4); background: rgba(245, 197, 66, 0.08);">
+              <span style="color: #f5c542;">⚡ PDF Itinerary Converter</span>
+              <small>Upload PDF &amp; convert to KaalYatri theme template</small>
+            </a>
+            <button class="quick-btn" (click)="openCreateModal('destinations')">
+              <span>➕ Add Tour Package</span>
+              <small>Upload photo &amp; create destination</small>
+            </button>
+            <button class="quick-btn" (click)="openCreateModal('documents')">
+              <span>📄 Upload Travel Document</span>
+              <small>PDF passes, permits, and vouchers</small>
+            </button>
+            <button class="quick-btn" (click)="openCreateModal('users')">
+              <span>👤 Register User / Admin</span>
+              <small>Grant admin or customer access</small>
+            </button>
+            <button class="quick-btn" (click)="openCreateModal('banners')">
+              <span>🖼️ Add Hero Slide</span>
+              <small>Update front-page showcase</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head">
+            <h3>🎫 Recent Customer Bookings</h3>
+            <button class="btn-link" (click)="setTab('bookings')">View All →</button>
+          </div>
+          <div class="empty-state" *ngIf="recentBookings.length === 0">
+            <span>No bookings submitted yet. Public inquiries and reservations will appear here.</span>
+          </div>
+          <div class="recent-list" *ngIf="recentBookings.length > 0">
+            <div class="recent-item" *ngFor="let b of recentBookings">
+              <div class="ri-user">
+                <strong>{{ b.fullName }}</strong>
+                <span>{{ b.email }} · {{ b.phone }}</span>
+              </div>
+              <div class="ri-trip">
+                <span>{{ b.destinationName || ('Trip #' + b.destinationId) }}</span>
+                <small>{{ b.travelers }} Travelers · {{ b.travelDate }}</small>
+              </div>
+              <span class="status-pill status-{{ b.status }}">{{ b.status | titlecase }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Destination Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'destinations'">
+      <div class="filter-toolbar">
+        <div class="search-wrap">
+          <input
+            type="text"
+            class="admin-search-input"
+            [(ngModel)]="searchTerm"
+            placeholder="Search by package name, location, or era..."
+          />
+        </div>
+        <div class="filter-select-wrap">
+          <select [(ngModel)]="categoryFilter" class="admin-select">
+            <option value="all">All Categories</option>
+            <ng-container *ngFor="let category of categories">
+              <option *ngIf="category.slug !== 'all'" [value]="category.slug">{{ category.name }}</option>
+            </ng-container>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th width="70">Photo</th>
+              <th>Destination Package</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Duration</th>
+              <th>Featured</th>
+              <th width="120" style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of filteredDestinations">
+              <td>
+                <img [src]="d.imageUrl | mediaUrl" [alt]="d.name" class="table-thumb" (error)="onImageError($event)" />
+              </td>
+              <td>
+                <strong class="row-title">{{ d.name }}</strong>
+                <span class="row-sub">{{ d.regionName || d.location || 'India' }} · {{ d.tourType === 'international' ? 'International' : 'Domestic' }}<ng-container *ngIf="d.isActive === false"> · Hidden</ng-container></span>
+              </td>
+              <td>
+                <span class="cat-pill">{{ d.category || 'general' | uppercase }}</span>
+              </td>
+              <td class="price-col">₹{{ d.priceInr | number }}</td>
+              <td>{{ d.durationDays }} Days</td>
+              <td>
+                <span class="badge-featured" *ngIf="d.isFeatured">★ Featured</span>
+                <span class="badge-regular" *ngIf="!d.isFeatured">—</span>
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group">
+                  <button class="btn-action edit" (click)="openEditModal('destinations', d)" title="Edit">✏️</button>
+                  <button class="btn-action delete" (click)="confirmDelete('destination', d.id, d.name)" title="Delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab: Itinerary & Spot Master -->
+    <section class="tab-pane itinerary-master-view" *ngIf="activeTab === 'itineraries'">
+      <!-- Package Selector Banner -->
+      <div class="itinerary-selector-banner">
+        <div class="selector-left">
+          <div class="selector-icon">🗺️</div>
+          <div class="selector-info">
+            <h3>Itinerary &amp; Spot Master</h3>
+            <p>Explore, customize, and connect day-wise travel schedules and visited landmark spots across all tour packages</p>
+          </div>
+        </div>
+
+        <div class="selector-right">
+          <div class="package-dropdown-wrap">
+            <label class="dropdown-label">Filter Package:</label>
+            <select
+              class="admin-select destination-picker"
+              [ngModel]="selectedItinDestinationId"
+              (ngModelChange)="onItinDestinationChange($event)">
+              <option value="all">🌟 All Tour Packages ({{ allItineraries.length }} Days, {{ allSpots.length }} Spots)</option>
+              <option *ngFor="let dest of destinations" [value]="dest.id">
+                {{ dest.name }} ({{ dest.durationDays }} Days)
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Package Overview Card -->
+      <div class="package-overview-strip" *ngIf="selectedItinDestination">
+        <div class="strip-pill">
+          <span class="label">Destination Package</span>
+          <strong>{{ selectedItinDestination.name }}</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Package Duration</span>
+          <strong>{{ selectedItinDestination.durationDays }} Days / {{ (selectedItinDestination.durationDays || 1) - 1 }} Nights</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Configured Days</span>
+          <strong class="text-gold">{{ filteredItineraries.length }} Days</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Visited Spots</span>
+          <strong class="text-gold">{{ filteredSpots.length }} Spots with Photos</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Category / Era</span>
+          <span>{{ selectedItinDestination.category | uppercase }} · {{ selectedItinDestination.era }}</span>
+        </div>
+      </div>
+
+      <!-- Global Overview Strip when All Packages are selected -->
+      <div class="package-overview-strip global-strip" *ngIf="!selectedItinDestination && selectedItinDestinationId === 'all'">
+        <div class="strip-pill">
+          <span class="label">Active Tour Packages</span>
+          <strong class="text-gold">{{ destinations.length }} Packages</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Total Itinerary Days</span>
+          <strong class="text-gold">{{ allItineraries.length }} Days Configured</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Total Spots with Photos</span>
+          <strong class="text-gold">{{ allSpots.length }} Spots</strong>
+        </div>
+        <div class="strip-pill">
+          <span class="label">Relational Connection</span>
+          <span style="color: #4ade80; font-weight: 700;">✓ Connected (Package ↔ Day ↔ Spot)</span>
+        </div>
+      </div>
+
+      <!-- Master View Switcher & Search Bar -->
+      <div class="itinerary-view-switcher">
+        <div class="view-tabs">
+          <button
+            class="view-tab-btn"
+            [class.active]="itinSubTab === 'days'"
+            (click)="itinSubTab = 'days'">
+            <span>📅 Day Itineraries</span>
+            <span class="tab-count">{{ filteredItineraries.length }}</span>
+          </button>
+          <button
+            class="view-tab-btn"
+            [class.active]="itinSubTab === 'spots'"
+            (click)="itinSubTab = 'spots'">
+            <span>📍 Spots Master</span>
+            <span class="tab-count">{{ filteredSpots.length }}</span>
+          </button>
+        </div>
+
+        <div class="view-search-box">
+          <input
+            *ngIf="itinSubTab === 'days'"
+            type="text"
+            class="admin-search-input"
+            [(ngModel)]="itinSearchTerm"
+            placeholder="Search day title, activities, meals, destination..."
+          />
+          <input
+            *ngIf="itinSubTab === 'spots'"
+            type="text"
+            class="admin-search-input"
+            [(ngModel)]="spotSearchTerm"
+            placeholder="Search spot name, tags, timing, package..."
+          />
+        </div>
+
+        <div class="view-quick-actions">
+          <button *ngIf="itinSubTab === 'days'" class="btn-primary-action" (click)="openItinModal('create')">
+            + Add New Day
+          </button>
+          <button *ngIf="itinSubTab === 'spots'" class="btn-primary-action" (click)="openSpotModal('create', null)">
+            + Add New Spot
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="admin-loading-state" *ngIf="loadingItineraries || loadingSpots">
+        <div class="spinner"></div>
+        <span>Loading connected itineraries &amp; spots database...</span>
+      </div>
+
+      <!-- ==================== VIEW 1: DAY ITINERARIES ==================== -->
+      <div *ngIf="itinSubTab === 'days' && !loadingItineraries">
+        <!-- Empty State -->
+        <div class="admin-empty-state" *ngIf="filteredItineraries.length === 0">
+          <div class="empty-icon">🗺️</div>
+          <h3>No Matching Itinerary Days Found</h3>
+          <p>No itinerary days match the current package filter or search term.</p>
+          <button class="btn-primary-action" (click)="openItinModal('create')">
+            + Add Itinerary Day
+          </button>
+        </div>
+
+        <!-- Day by Day List -->
+        <div class="itinerary-days-container" *ngIf="filteredItineraries.length > 0">
+          <div class="itinerary-day-card" *ngFor="let day of filteredItineraries; let dayIdx = index">
+            <!-- Day Header -->
+            <div class="day-card-header" (click)="toggleDayExpanded(day)">
+              <div class="day-badge-col">
+                <span class="day-number-badge">DAY {{ day.dayNumber || day.day_number }}</span>
+                <span class="day-dest-pill" *ngIf="day.destinationName">
+                  {{ day.destinationName }}
+                </span>
+                <span class="activity-type-pill" *ngIf="day.activityType || day.activity_type">
+                  {{ day.activityType || day.activity_type }}
+                </span>
+              </div>
+
+              <div class="day-main-info">
+                <h3 class="day-title">{{ day.title }}</h3>
+                <div class="day-quick-specs">
+                  <span class="spec-item" *ngIf="day.timing">
+                    <span class="spec-icon">⏱️</span> {{ day.timing }}
+                  </span>
+                  <span class="spec-item" *ngIf="day.meals">
+                    <span class="spec-icon">🍽️</span> {{ day.meals }}
+                  </span>
+                  <span class="spec-item" *ngIf="day.stay">
+                    <span class="spec-icon">🏨</span> {{ day.stay }}
+                  </span>
+                  <span class="spec-item spot-count">
+                    <span class="spec-icon">📍</span> {{ day.spots?.length || 0 }} Spots
+                  </span>
+                </div>
+              </div>
+
+              <div class="day-card-actions" (click)="$event.stopPropagation()">
+                <button class="btn-day-action spot" (click)="openSpotModal('create', day)" title="Add Spot to this Day">
+                  + Add Spot
+                </button>
+                <button class="btn-day-action edit" (click)="openItinModal('edit', day)" title="Edit Day">
+                  ✏️ Edit
+                </button>
+                <button class="btn-day-action delete" (click)="confirmDelete('itinerary_day', day.id!, 'Day ' + (day.dayNumber || day.day_number) + ': ' + day.title)" title="Delete Day">
+                  🗑️
+                </button>
+                <button class="btn-day-expand" (click)="toggleDayExpanded(day)" title="Toggle View">
+                  {{ day.expanded ? '▲' : '▼' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Day Collapsible Body -->
+            <div class="day-card-body" *ngIf="day.expanded">
+              <!-- Day Details Row -->
+              <div class="day-overview-row">
+                <div class="day-photo-thumb" *ngIf="day.imageUrl || day.image_url">
+                  <img [src]="(day.imageUrl || day.image_url) | mediaUrl" [alt]="day.title" (error)="onImageError($event)" />
+                </div>
+                <div class="day-description-text">
+                  <p>{{ day.description }}</p>
+                </div>
+              </div>
+
+              <!-- Spots Subsection -->
+              <div class="spots-submanager">
+                <div class="spots-header">
+                  <div class="spots-title">
+                    <span class="pin-icon">📍</span>
+                    <h4>Visited Spots &amp; Landmarks ({{ day.spots?.length || 0 }})</h4>
+                  </div>
+                  <button class="btn-add-spot-sm" (click)="openSpotModal('create', day)">
+                    + Add Spot to Day {{ day.dayNumber || day.day_number }}
+                  </button>
+                </div>
+
+                <!-- Spots Empty State -->
+                <div class="spots-empty" *ngIf="!day.spots || day.spots.length === 0">
+                  <span>No specific spots configured for this day yet.</span>
+                  <button class="btn-link" (click)="openSpotModal('create', day)">+ Add first spot with photo &amp; description</button>
+                </div>
+
+                <!-- Spots Grid -->
+                <div class="spots-grid" *ngIf="day.spots && day.spots.length > 0">
+                  <div class="spot-card" *ngFor="let spot of day.spots; let spotIdx = index">
+                    <div class="spot-image-wrap">
+                      <img
+                        [src]="(spot.imageUrl || spot.image_url || 'assets/images/destinations/taj-mahal.jpg') | mediaUrl"
+                        [alt]="spot.name"
+                        (error)="onImageError($event)"
+                      />
+                      <span class="spot-order-pill">#{{ spot.displayOrder || spot.display_order || (spotIdx + 1) }}</span>
+                    </div>
+
+                    <div class="spot-content">
+                      <div class="spot-title-row">
+                        <h5 class="spot-name">{{ spot.name }}</h5>
+                        <span class="spot-tag-pill" *ngIf="spot.activityTag || spot.activity_tag">
+                          {{ spot.activityTag || spot.activity_tag }}
+                        </span>
+                      </div>
+
+                      <div class="spot-time" *ngIf="spot.bestTime || spot.best_time">
+                        <span>🌅 Best Time:</span> <strong>{{ spot.bestTime || spot.best_time }}</strong>
+                      </div>
+
+                      <p class="spot-desc">{{ spot.description || 'No description provided' }}</p>
+
+                      <div class="spot-actions">
+                        <button class="btn-spot-action edit" (click)="openSpotModal('edit', day, spot)">
+                          ✏️ Edit
+                        </button>
+                        <button class="btn-spot-action delete" (click)="confirmDelete('spot', spot.id!, spot.name)">
+                          🗑️ Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: SPOTS MASTER ==================== -->
+      <div *ngIf="itinSubTab === 'spots' && !loadingSpots">
+        <!-- Empty State -->
+        <div class="admin-empty-state" *ngIf="filteredSpots.length === 0">
+          <div class="empty-icon">📍</div>
+          <h3>No Matching Spots Found</h3>
+          <p>No spots match your current filter or search criteria.</p>
+          <button class="btn-primary-action" (click)="openSpotModal('create', null)">
+            + Add New Spot
+          </button>
+        </div>
+
+        <!-- Spots Master Grid -->
+        <div class="spots-master-container" *ngIf="filteredSpots.length > 0">
+          <div class="spots-master-grid">
+            <div class="spot-master-card" *ngFor="let spot of filteredSpots; let idx = index">
+              <div class="spot-card-photo">
+                <img
+                  [src]="(spot.imageUrl || spot.image_url || 'assets/images/destinations/taj-mahal.jpg') | mediaUrl"
+                  [alt]="spot.name"
+                  (error)="onImageError($event)"
+                />
+                <span class="spot-num-badge">#{{ spot.displayOrder || spot.display_order || (idx + 1) }}</span>
+                <span class="spot-dest-badge" *ngIf="spot.destinationName">{{ spot.destinationName }}</span>
+              </div>
+
+              <div class="spot-card-details">
+                <div class="spot-top-line">
+                  <h4 class="spot-headline">{{ spot.name }}</h4>
+                  <span class="spot-tag" *ngIf="spot.activityTag || spot.activity_tag">
+                    {{ spot.activityTag || spot.activity_tag }}
+                  </span>
+                </div>
+
+                <div class="spot-connected-day" *ngIf="spot.dayTitle">
+                  <span class="day-icon">📅</span>
+                  <span class="day-label">Day {{ spot.dayNumber }}: {{ spot.dayTitle }}</span>
+                </div>
+
+                <div class="spot-timing-row" *ngIf="spot.bestTime || spot.best_time">
+                  <span class="time-icon">🌅</span>
+                  <span>{{ spot.bestTime || spot.best_time }}</span>
+                </div>
+
+                <p class="spot-summary">{{ spot.description || 'No description provided' }}</p>
+
+                <div class="spot-footer-bar">
+                  <button class="btn-spot-edit" (click)="openSpotModal('edit', null, spot)">
+                    ✏️ Edit Spot &amp; Photo
+                  </button>
+                  <button class="btn-spot-del" (click)="confirmDelete('spot', spot.id!, spot.name)">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Document Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'documents'">
+      <div class="filter-toolbar">
+        <div class="search-wrap">
+          <input
+            type="text"
+            class="admin-search-input"
+            [(ngModel)]="searchTerm"
+            placeholder="Search documents by title, type, or file name..."
+          />
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Document Title</th>
+              <th>Category / Type</th>
+              <th>Linked Package</th>
+              <th>File Name</th>
+              <th>Size</th>
+              <th>Status</th>
+              <th width="140" style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of filteredDocuments">
+              <td>
+                <div class="doc-icon-title">
+                  <span class="doc-type-icon">📄</span>
+                  <div>
+                    <strong class="row-title">{{ doc.title }}</strong>
+                    <span class="row-sub">{{ doc.description || 'No description provided' }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="doc-type-badge">{{ doc.documentType }}</span>
+              </td>
+              <td>
+                <span *ngIf="doc.destinationName">{{ doc.destinationName }}</span>
+                <span class="text-muted" *ngIf="!doc.destinationName">General Document</span>
+              </td>
+              <td>
+                <code>{{ doc.fileName }}</code>
+              </td>
+              <td>{{ doc.fileSizeKb }} KB</td>
+              <td>
+                <span class="badge-status-active" *ngIf="doc.isActive">Active</span>
+                <span class="badge-status-inactive" *ngIf="!doc.isActive">Hidden</span>
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group">
+                  <a [href]="doc.fileUrl" [download]="doc.fileName" target="_blank" class="btn-action download" title="Download / View">⬇️</a>
+                  <button class="btn-action edit" (click)="openEditModal('documents', doc)" title="Edit">✏️</button>
+                  <button class="btn-action delete" (click)="confirmDelete('document', doc.id, doc.title)" title="Delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: User Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'users'">
+      <div class="filter-toolbar">
+        <div class="search-wrap">
+          <input
+            type="text"
+            class="admin-search-input"
+            [(ngModel)]="searchTerm"
+            placeholder="Search users by name or email..."
+          />
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th width="60">User</th>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Registered</th>
+              <th width="120" style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of filteredUsers">
+              <td>
+                <div class="user-row-avatar">{{ u.fullName.charAt(0) }}</div>
+              </td>
+              <td>
+                <strong class="row-title">{{ u.fullName }}</strong>
+              </td>
+              <td>
+                <code>{{ u.email }}</code>
+              </td>
+              <td>{{ u.phone || '—' }}</td>
+              <td>
+                <span class="role-badge admin" *ngIf="u.isAdmin">ADMINISTRATOR</span>
+                <span class="role-badge user" *ngIf="!u.isAdmin">TRAVELLER</span>
+              </td>
+              <td>{{ u.createdAt ? (u.createdAt | date:'mediumDate') : 'Active' }}</td>
+              <td style="text-align: right;">
+                <div class="action-btn-group">
+                  <button class="btn-action edit" (click)="openEditModal('users', u)" title="Edit">✏️</button>
+                  <button
+                    class="btn-action delete"
+                    (click)="confirmDelete('user', u.id, u.email)"
+                    [disabled]="currentAdmin?.id === u.id"
+                    title="Delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 5: Hero Banner Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'banners'">
+      <div class="banners-grid">
+        <div class="banner-card" *ngFor="let b of banners">
+          <div class="banner-img-wrap">
+            <img [src]="b.imageUrl | mediaUrl" [alt]="b.title" class="banner-img" (error)="onImageError($event)" />
+            <span class="order-badge">Order: #{{ b.displayOrder }}</span>
+            <span class="active-badge" *ngIf="b.isActive">Active</span>
+          </div>
+          <div class="banner-card-body">
+            <span class="badge-tag">{{ b.badgeText }}</span>
+            <h3>{{ b.title }} <span class="text-gold">{{ b.titleHighlight }}</span></h3>
+            <p>{{ b.subtitle }}</p>
+            <div class="banner-meta">
+              <span>CTA: {{ b.ctaText }}</span>
+              <span>Link: {{ b.ctaLink }}</span>
+            </div>
+            <div class="card-footer-actions">
+              <button class="btn-secondary" (click)="openEditModal('banners', b)">Edit Slide</button>
+              <button class="btn-danger" (click)="confirmDelete('banner', b.id, b.title)">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 6: Category Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'categories'">
+      <div class="category-cards-grid">
+        <div class="cat-card" *ngFor="let c of categories">
+          <div class="cat-icon">{{ c.icon }}</div>
+          <div class="cat-body">
+            <h3>{{ c.name }}</h3>
+            <code>{{ c.slug }}</code>
+            <p>{{ c.description || 'Standard package classification' }}</p>
+          </div>
+          <div class="cat-actions">
+            <button class="btn-action edit" (click)="openEditModal('categories', c)">✏️</button>
+            <button class="btn-action delete" (click)="confirmDelete('category', c.id, c.name)">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 7: Gallery Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'gallery'">
+      <div class="gallery-cards-grid">
+        <div class="gallery-admin-card" *ngFor="let g of gallery">
+          <div class="g-img-wrap">
+            <img [src]="g.url | mediaUrl" [alt]="g.label" (error)="onImageError($event)" />
+            <span class="g-order">#{{ g.displayOrder }}</span>
+          </div>
+          <div class="g-body">
+            <strong>{{ g.label }}</strong>
+            <span>📍 {{ g.location || 'India' }}</span>
+          </div>
+          <div class="g-actions">
+            <button class="btn-action edit" (click)="openEditModal('gallery', g)">✏️</button>
+            <button class="btn-action delete" (click)="confirmDelete('gallery', g.id, g.label)">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 8: Bookings Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'bookings'">
+      <app-admin-crud [config]="bookingsConfig"></app-admin-crud>
+    </section>
+
+    <!-- Tab: Call Entry Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'call-entry'">
+      <!-- KPI Metrics Row -->
+      <div class="crm-kpi-grid">
+        <div class="crm-kpi-card">
+          <div class="kpi-icon">📞</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ calls.length }}</span>
+            <span class="kpi-lbl">Total Calls / Inquiries</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card lead">
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ newLeadsCount }}</span>
+            <span class="kpi-lbl">New Leads</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card followup">
+          <div class="kpi-icon">⏰</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ followupCallsCount }}</span>
+            <span class="kpi-lbl">Follow-ups Scheduled</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card converted">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ convertedCallsCount }}</span>
+            <span class="kpi-lbl">Quotes &amp; Converted</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div class="crm-filter-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            [(ngModel)]="callSearch"
+            placeholder="Search by caller, phone, call #, destination, city..."
+            class="search-input" />
+        </div>
+
+        <div class="filter-controls">
+          <div class="filter-group">
+            <label>Status:</label>
+            <select [(ngModel)]="callStatusFilter" class="filter-select">
+              <option value="all">All Statuses</option>
+              <option value="New Lead">New Lead</option>
+              <option value="In Discussion">In Discussion</option>
+              <option value="Callback Scheduled">Callback Scheduled</option>
+              <option value="Quotation Sent">Quotation Sent</option>
+              <option value="Converted">Converted</option>
+              <option value="Lost / Closed">Lost / Closed</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Type:</label>
+            <select [(ngModel)]="callTypeFilter" class="filter-select">
+              <option value="all">All Types</option>
+              <option value="Inbound">Inbound</option>
+              <option value="Outbound">Outbound</option>
+              <option value="Website Inquiry">Website Inquiry</option>
+              <option value="WhatsApp">WhatsApp</option>
+            </select>
+          </div>
+
+          <button class="btn-filter-reset" *ngIf="callSearch || callStatusFilter !== 'all' || callTypeFilter !== 'all'" (click)="callSearch = ''; callStatusFilter = 'all'; callTypeFilter = 'all'; loadCalls()">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Call Ref &amp; Date</th>
+              <th>Caller &amp; Contact Details</th>
+              <th>Destination / Tour Preference</th>
+              <th>Pax &amp; Budget</th>
+              <th>Next Follow-up</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of filteredCalls">
+              <td>
+                <span class="record-ref">{{ c.callNumber }}</span>
+                <small class="text-muted">{{ c.callDate ? (c.callDate | date:'mediumDate') : (c.createdAt | date:'mediumDate') }}</small>
+                <span class="call-type-badge">{{ c.callType }}</span>
+              </td>
+              <td>
+                <div class="caller-cell">
+                  <strong>{{ c.callerName }}</strong>
+                  <span class="contact-line">📞 {{ c.phone }}</span>
+                  <span class="contact-line" *ngIf="c.email">✉️ {{ c.email }}</span>
+                  <small class="city-tag" *ngIf="c.city">📍 {{ c.city }}</small>
+                </div>
+              </td>
+              <td>
+                <div class="dest-pref-cell">
+                  <span class="tour-name">{{ c.destinationName || 'Custom Sacred Tour' }}</span>
+                  <small *ngIf="c.travelDatePreference">📅 Pref: {{ c.travelDatePreference }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="pax-badge">👥 {{ c.paxCount }} Pax</span>
+                <span class="budget-tag" *ngIf="c.budget">₹{{ c.budget | number:'1.0-0' }}</span>
+                <span class="budget-tag-none" *ngIf="!c.budget">—</span>
+              </td>
+              <td>
+                <span class="followup-time" *ngIf="c.nextFollowupDate">
+                  ⏰ {{ c.nextFollowupDate | date:'short' }}
+                </span>
+                <span class="text-muted" *ngIf="!c.nextFollowupDate">—</span>
+              </td>
+              <td>
+                <select
+                  class="status-select"
+                  [ngClass]="'status-' + (c.callStatus.toLowerCase().replace(' ', '-').replace('/', '-'))"
+                  [value]="c.callStatus"
+                  (change)="updateCallStatus(c, $event)">
+                  <option value="New Lead">New Lead</option>
+                  <option value="In Discussion">In Discussion</option>
+                  <option value="Callback Scheduled">Callback Scheduled</option>
+                  <option value="Quotation Sent">Quotation Sent</option>
+                  <option value="Converted">Converted</option>
+                  <option value="Lost / Closed">Lost / Closed</option>
+                </select>
+              </td>
+              <td>
+                <span class="assigned-pill">{{ c.assignedTo || 'Sales Desk' }}</span>
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group">
+                  <button
+                    class="btn-action quote"
+                    (click)="openQuoteFromCall(c)"
+                    title="Generate Quotation for this Caller">
+                    📜 Quote
+                  </button>
+                  <button
+                    class="btn-action edit"
+                    (click)="openEditModal('call-entry', c)"
+                    title="Edit Call Entry">
+                    ✏️
+                  </button>
+                  <button
+                    class="btn-action delete"
+                    (click)="confirmDelete('call', c.id, c.callerName + ' (' + c.callNumber + ')')"
+                    title="Delete Entry">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredCalls.length === 0">
+              <td colspan="8" class="empty-state">
+                <div class="empty-msg">
+                  <span>📞 No call inquiries found matching your filters.</span>
+                  <button class="btn-secondary sm" (click)="openCreateModal('call-entry')">Log a new call</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab: Quotation Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'quotation'">
+      <!-- KPI Metrics Row -->
+      <div class="crm-kpi-grid">
+        <div class="crm-kpi-card">
+          <div class="kpi-icon">📜</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ quotations.length }}</span>
+            <span class="kpi-lbl">Total Quotations</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card lead">
+          <div class="kpi-icon">⏳</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ activeQuotesCount }}</span>
+            <span class="kpi-lbl">Active Proposals</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card converted">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-info">
+            <span class="kpi-val">{{ convertedQuotesCount }}</span>
+            <span class="kpi-lbl">Converted to Bookings</span>
+          </div>
+        </div>
+        <div class="crm-kpi-card revenue">
+          <div class="kpi-icon">💎</div>
+          <div class="kpi-info">
+            <span class="kpi-val">₹{{ totalPipelineValue | number:'1.0-0' }}</span>
+            <span class="kpi-lbl">Pipeline Proposal Value</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div class="crm-filter-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            [(ngModel)]="quoteSearch"
+            placeholder="Search by quote #, client name, phone, package..."
+            class="search-input" />
+        </div>
+
+        <div class="filter-controls">
+          <div class="filter-group">
+            <label>Status:</label>
+            <select [(ngModel)]="quoteStatusFilter" class="filter-select">
+              <option value="all">All Statuses</option>
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent</option>
+              <option value="Approved">Approved</option>
+              <option value="Converted to Booking">Converted to Booking</option>
+              <option value="Declined">Declined</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+
+          <button class="btn-filter-reset" *ngIf="quoteSearch || quoteStatusFilter !== 'all'" (click)="quoteSearch = ''; quoteStatusFilter = 'all'; loadQuotations()">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Quote # &amp; Date</th>
+              <th>Customer Information</th>
+              <th>Package &amp; Specifications</th>
+              <th>Pax &amp; Category</th>
+              <th>Pricing Breakdown (₹)</th>
+              <th>Validity</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let q of filteredQuotations">
+              <td>
+                <span class="record-ref">{{ q.quotationNo }}</span>
+                <small class="text-muted">{{ q.createdAt ? (q.createdAt | date:'mediumDate') : 'Today' }}</small>
+                <small class="text-gold" *ngIf="q.callEntryId">🔗 From Call</small>
+              </td>
+              <td>
+                <div class="caller-cell">
+                  <strong>{{ q.customerName }}</strong>
+                  <span class="contact-line">📞 {{ q.customerPhone }}</span>
+                  <span class="contact-line" *ngIf="q.customerEmail">✉️ {{ q.customerEmail }}</span>
+                  <small class="city-tag" *ngIf="q.customerCity">📍 {{ q.customerCity }}</small>
+                </div>
+              </td>
+              <td>
+                <div class="dest-pref-cell">
+                  <span class="tour-name">{{ q.packageName }}</span>
+                  <small>⏱️ {{ q.durationDays }} Days / Nights</small>
+                  <small *ngIf="q.travelDate">📅 Travel: {{ q.travelDate }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="pax-badge">👥 {{ q.paxCount }} Pax</span>
+                <small class="spec-tag">🏨 {{ q.hotelCategory }}</small>
+                <small class="spec-tag">🚗 {{ q.transportType }}</small>
+              </td>
+              <td>
+                <div class="pricing-cell">
+                  <span class="grand-total-val">₹{{ q.grandTotal | number:'1.2-2' }}</span>
+                  <small class="pricing-sub">Base: ₹{{ q.totalBaseAmount | number:'1.0-0' }}</small>
+                  <small class="pricing-sub" *ngIf="q.discountAmount">Disc: -₹{{ q.discountAmount | number:'1.0-0' }}</small>
+                  <small class="pricing-sub">GST ({{ q.taxPercent }}%): ₹{{ q.taxAmount | number:'1.0-0' }}</small>
+                </div>
+              </td>
+              <td>
+                <span *ngIf="q.validUntil" class="validity-badge">📅 {{ q.validUntil }}</span>
+                <span *ngIf="!q.validUntil" class="text-muted">7 Days</span>
+              </td>
+              <td>
+                <select
+                  class="status-select"
+                  [ngClass]="'status-' + (q.status.toLowerCase().replace(' ', '-'))"
+                  [value]="q.status"
+                  (change)="updateQuoteStatus(q, $event)">
+                  <option value="Draft">Draft</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Converted to Booking">Converted to Booking</option>
+                  <option value="Declined">Declined</option>
+                  <option value="Expired">Expired</option>
+                </select>
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group">
+                  <button
+                    class="btn-action preview"
+                    (click)="openQuotePreview(q)"
+                    title="View &amp; Print Official Proposal">
+                    👁️ Proposal
+                  </button>
+                  <button
+                    class="btn-action convert"
+                    *ngIf="q.status !== 'Converted to Booking'"
+                    (click)="convertQuoteToBooking(q)"
+                    title="Convert into Confirmed Booking">
+                    🔄 Book
+                  </button>
+                  <button
+                    class="btn-action edit"
+                    (click)="openEditModal('quotation', q)"
+                    title="Edit Quotation">
+                    ✏️
+                  </button>
+                  <button
+                    class="btn-action delete"
+                    (click)="confirmDelete('quotation', q.id, q.customerName + ' (' + q.quotationNo + ')')"
+                    title="Delete Quotation">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredQuotations.length === 0">
+              <td colspan="8" class="empty-state">
+                <div class="empty-msg">
+                  <span>📜 No quotations found matching your search.</span>
+                  <button class="btn-secondary sm" (click)="openCreateModal('quotation')">Generate a proposal</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 9: Header Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'header-master'">
+      <div class="page-master-wrapper">
+        <div class="pm-header-bar">
+          <div>
+            <h2>Header &amp; Navigation Master</h2>
+            <p class="pm-desc">Customize website logo, brand name, header CTA button, and top notification banner in real time.</p>
+          </div>
+          <button class="btn-save-master" (click)="saveHeaderSettings()" [disabled]="savingSettings">
+            <span *ngIf="!savingSettings">💾 Save Header Master</span>
+            <span *ngIf="savingSettings">⏳ Saving Changes...</span>
+          </button>
+        </div>
+
+        <div class="pm-grid">
+          <!-- Form Card -->
+          <div class="pm-card">
+            <h3>Brand Identity &amp; Logo</h3>
+            <div class="pm-form-group">
+              <label>Header Brand Logo</label>
+              <div class="logo-preview-box">
+                <img [src]="headerLogoPreview || (headerSettings.logoUrl | mediaUrl)" alt="Header Logo" class="preview-logo-img" />
+                <div class="logo-controls">
+                  <input type="file" id="header-logo-input" (change)="onLogoUpload($event, 'header')" accept="image/*" class="file-input-hidden" />
+                  <label for="header-logo-input" class="btn-upload-file">
+                    <span>📁 Upload New Logo</span>
+                  </label>
+                  <input type="text" [(ngModel)]="headerSettings.logoUrl" class="modal-input" placeholder="assets/Kaalyatri.jpeg or URL" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Brand Prefix Name *</label>
+                <input type="text" [(ngModel)]="headerSettings.brandPrefix" class="modal-input" placeholder="Kaal" />
+              </div>
+              <div class="pm-form-group">
+                <label>Brand Accent (Gold Text) *</label>
+                <input type="text" [(ngModel)]="headerSettings.brandAccent" class="modal-input" placeholder="Yatri" />
+              </div>
+            </div>
+
+            <div class="pm-form-group">
+              <label>Company Tagline</label>
+              <input type="text" [(ngModel)]="headerSettings.tagline" class="modal-input" placeholder="Tagline" />
+            </div>
+
+            <h3 style="margin-top: 24px;">Header Actions &amp; Topbar</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Header CTA Button Text *</label>
+                <input type="text" [(ngModel)]="headerSettings.ctaText" class="modal-input" placeholder="Book a Trip →" />
+              </div>
+              <div class="pm-form-group">
+                <label>Header CTA Target Route *</label>
+                <input type="text" [(ngModel)]="headerSettings.ctaLink" class="modal-input" placeholder="/book" />
+              </div>
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Support Phone Number</label>
+                <input type="text" [(ngModel)]="headerSettings.supportPhone" class="modal-input" placeholder="+91 98765 43210" />
+              </div>
+              <div class="pm-form-group">
+                <label>Top Announcement Banner</label>
+                <input type="text" [(ngModel)]="headerSettings.announcement" class="modal-input" placeholder="e.g. Bookings for the new season are open" />
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                  <input type="checkbox" [(ngModel)]="headerSettings.showAnnouncement" style="width: auto;" />
+                  <span>Show this announcement on the website</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Visual Preview -->
+          <div class="pm-card pm-preview-card">
+            <h3>Live Navbar Preview</h3>
+            <p class="preview-hint">This preview reflects how travelers will view your navigation bar:</p>
+            <div class="live-nav-preview">
+              <div class="live-brand">
+                <img [src]="headerLogoPreview || (headerSettings.logoUrl | mediaUrl)" alt="Brand" />
+                <span class="live-brand-text">{{ headerSettings.brandPrefix }}<span class="text-gold">{{ headerSettings.brandAccent }}</span></span>
+              </div>
+              <div class="live-nav-links">
+                <span>Home</span>
+                <span>Destinations</span>
+                <span>About</span>
+                <span>Contact</span>
+              </div>
+              <button class="live-cta-btn">{{ headerSettings.ctaText }}</button>
+            </div>
+            <div *ngIf="headerSettings.announcement" class="live-announcement-preview">
+              {{ headerSettings.announcement }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 10: Footer Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'footer-master'">
+      <div class="page-master-wrapper">
+        <div class="pm-header-bar">
+          <div>
+            <h2>Footer Master</h2>
+            <p class="pm-desc">Manage site-wide footer branding, contact channels, office address, and social links.</p>
+          </div>
+          <button class="btn-save-master" (click)="saveFooterSettings()" [disabled]="savingSettings">
+            <span *ngIf="!savingSettings">💾 Save Footer Master</span>
+            <span *ngIf="savingSettings">⏳ Saving Changes...</span>
+          </button>
+        </div>
+
+        <div class="pm-grid">
+          <!-- Card 1: Brand & Bio -->
+          <div class="pm-card">
+            <h4><span class="icon">🏛️</span> Brand Identity &amp; Bio</h4>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Brand Prefix *</label>
+                <input type="text" [(ngModel)]="footerSettings.brandPrefix" class="modal-input" placeholder="Kaal" />
+              </div>
+              <div class="pm-form-group">
+                <label>Brand Accent (Gold) *</label>
+                <input type="text" [(ngModel)]="footerSettings.brandAccent" class="modal-input" placeholder="Yatri" />
+              </div>
+            </div>
+
+            <div class="pm-form-group">
+              <label>Footer Brand Slogan / Tagline</label>
+              <input type="text" [(ngModel)]="footerSettings.tagline" class="modal-input" placeholder="Tagline" />
+            </div>
+
+            <div class="pm-form-group">
+              <label>Agency About Description</label>
+              <textarea [(ngModel)]="footerSettings.description" class="modal-textarea" rows="4" placeholder="Brief intro to appear in the footer..."></textarea>
+            </div>
+          </div>
+
+          <!-- Card 2: Contact, Office & Copyright -->
+          <div class="pm-card">
+            <h4><span class="icon">📍</span> Contact &amp; Location</h4>
+            <div class="pm-form-group">
+              <label>Office Physical Address</label>
+              <textarea [(ngModel)]="footerSettings.officeAddress" class="modal-textarea" rows="2" placeholder="Tower B, Bandra-Kurla Complex, Mumbai 400051, India"></textarea>
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Support Email Address</label>
+                <input type="email" [(ngModel)]="footerSettings.contactEmail" class="modal-input" placeholder="common@convis.ai" />
+              </div>
+              <div class="pm-form-group">
+                <label>Contact Phone Number</label>
+                <input type="text" [(ngModel)]="footerSettings.contactPhone" class="modal-input" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Copyright Legal Name</label>
+                <input type="text" [(ngModel)]="footerSettings.copyrightText" class="modal-input" placeholder="KaalYatri Tourism Pvt. Ltd." />
+              </div>
+              <div class="pm-form-group">
+                <label>Bottom Footer Tagline</label>
+                <input type="text" [(ngModel)]="footerSettings.bottomNote" class="modal-input" placeholder="Crafted with devotion & passion in India" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Social Media Links -->
+          <div class="pm-card pm-fullwidth">
+            <h4><span class="icon">🌐</span> Social Media Profiles</h4>
+            <div class="pm-social-grid" *ngIf="footerSettings.socialLinks">
+              <div class="pm-form-group">
+                <label>📸 Instagram URL</label>
+                <input type="text" [(ngModel)]="footerSettings.socialLinks.instagram" class="modal-input" placeholder="https://instagram.com/..." />
+              </div>
+              <div class="pm-form-group">
+                <label>📘 Facebook URL</label>
+                <input type="text" [(ngModel)]="footerSettings.socialLinks.facebook" class="modal-input" placeholder="https://facebook.com/..." />
+              </div>
+              <div class="pm-form-group">
+                <label>🐦 Twitter / X URL</label>
+                <input type="text" [(ngModel)]="footerSettings.socialLinks.twitter" class="modal-input" placeholder="https://twitter.com/..." />
+              </div>
+              <div class="pm-form-group">
+                <label>▶️ YouTube URL</label>
+                <input type="text" [(ngModel)]="footerSettings.socialLinks.youtube" class="modal-input" placeholder="https://youtube.com/..." />
+              </div>
+              <div class="pm-form-group">
+                <label>💼 LinkedIn URL</label>
+                <input type="text" [(ngModel)]="footerSettings.socialLinks.linkedin" class="modal-input" placeholder="https://linkedin.com/..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Full-Width Live Footer Preview -->
+          <div class="pm-card pm-fullwidth pm-preview-card">
+            <h4><span class="icon">👁️</span> Live Website Footer Preview</h4>
+            <p class="pm-hint">Live preview showing how the footer renders on desktop and mobile browsers across your platform:</p>
+
+            <div class="live-footer-preview">
+              <div class="lfp-grid">
+                <!-- Col 1: Brand & Bio -->
+                <div class="lfp-brand">
+                  <h4>{{ footerSettings.brandPrefix }}<span class="text-gold">{{ footerSettings.brandAccent }}</span></h4>
+                  <p class="lfp-tag">{{ footerSettings.tagline }}</p>
+                  <p class="lfp-desc">{{ footerSettings.description }}</p>
+                  <div class="lfp-socials">
+                    <span *ngIf="footerSettings.socialLinks?.instagram" title="Instagram">IG</span>
+                    <span *ngIf="footerSettings.socialLinks?.facebook" title="Facebook">FB</span>
+                    <span *ngIf="footerSettings.socialLinks?.twitter" title="Twitter">TW</span>
+                    <span *ngIf="footerSettings.socialLinks?.youtube" title="YouTube">YT</span>
+                    <span *ngIf="footerSettings.socialLinks?.linkedin" title="LinkedIn">LI</span>
+                  </div>
+                </div>
+
+                <!-- Col 2: Navigation Links -->
+                <div class="lfp-col">
+                  <h5>Pages</h5>
+                  <ul>
+                    <li>All Trips</li>
+                    <li>About Us</li>
+                    <li>Contact</li>
+                    <li>Book a Trip</li>
+                    <li>Admin Portal 🔐</li>
+                  </ul>
+                </div>
+
+                <!-- Col 3: Contact & Office -->
+                <div class="lfp-col">
+                  <h5>Reach Us</h5>
+                  <ul>
+                    <li>📍 {{ footerSettings.officeAddress || 'Mumbai, India' }}</li>
+                    <li>✉️ {{ footerSettings.contactEmail || 'contact@kaalyatri.com' }}</li>
+                    <li>📞 {{ footerSettings.contactPhone || '+91 98765 43210' }}</li>
+                  </ul>
+                </div>
+
+                <!-- Col 4: Newsletter Demo -->
+                <div class="lfp-newsletter">
+                  <h5>Newsletter</h5>
+                  <p>Be the first to know when we open new trips.</p>
+                  <div class="mock-news-box">
+                    <input type="text" placeholder="your@email.com" disabled />
+                    <button type="button">Join</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Bar -->
+              <div class="lfp-bottom">
+                <span class="lfp-copy">© 2026 {{ footerSettings.copyrightText }}</span>
+                <span class="lfp-note">{{ footerSettings.bottomNote }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 11: About Page Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'about-master'">
+      <div class="page-master-wrapper">
+        <div class="pm-header-bar">
+          <div>
+            <h2>About Us Page Master</h2>
+            <p class="pm-desc">Edit hero banners, the company origin story manifesto, and manage team members dynamically.</p>
+          </div>
+          <button class="btn-save-master" (click)="saveAboutSettings()" [disabled]="savingSettings">
+            <span *ngIf="!savingSettings">💾 Save About Page Master</span>
+            <span *ngIf="savingSettings">⏳ Saving Changes...</span>
+          </button>
+        </div>
+
+        <div class="pm-grid single-col">
+          <div class="pm-card">
+            <h3>Hero Banner Header</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Hero Eyebrow Tag</label>
+                <input type="text" [(ngModel)]="aboutSettings.heroEyebrow" class="modal-input" placeholder="About Us" />
+              </div>
+              <div class="pm-form-group">
+                <label>Hero Main Heading *</label>
+                <input type="text" [(ngModel)]="aboutSettings.heroTitle" class="modal-input" placeholder="We are KaalYatri." />
+              </div>
+            </div>
+            <div class="pm-form-group">
+              <label>Hero Subtitle Lead</label>
+              <textarea [(ngModel)]="aboutSettings.heroSubtitle" class="modal-textarea" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="pm-card">
+            <h3>Company Origin Story &amp; Manifesto</h3>
+            <div class="pm-form-group">
+              <label>Story Section Heading *</label>
+              <input type="text" [(ngModel)]="aboutSettings.storyTitle" class="modal-input" placeholder="Our story" />
+            </div>
+            <div class="pm-form-group">
+              <label>Story &amp; Journey Content (Paragraphs will be rendered cleanly)</label>
+              <textarea [(ngModel)]="aboutSettings.storyContent" class="modal-textarea" rows="6" placeholder="Tell the narrative of your company..."></textarea>
+            </div>
+          </div>
+
+          <div class="pm-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Team Members Master</h3>
+                <p class="preview-hint">Add, edit, or remove the team members displayed on the About page.</p>
+              </div>
+              <button type="button" class="btn-add-team-member" (click)="addTeamMember()">
+                ＋ Add Team Member
+              </button>
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Team Section Eyebrow</label>
+                <input type="text" [(ngModel)]="aboutSettings.teamEyebrow" class="modal-input" placeholder="Our team" />
+              </div>
+              <div class="pm-form-group">
+                <label>Team Section Heading</label>
+                <input type="text" [(ngModel)]="aboutSettings.teamTitle" class="modal-input" placeholder="The people behind KaalYatri" />
+              </div>
+            </div>
+
+            <div class="team-cards-edit-grid">
+              <div class="team-edit-card" *ngFor="let m of aboutSettings.teamMembers; let idx = index">
+                <div class="team-card-top">
+                  <span class="member-idx">Member #{{ idx + 1 }}</span>
+                  <button type="button" class="btn-remove-member" (click)="removeTeamMember(idx)" title="Remove member">✕</button>
+                </div>
+                <div class="team-card-inputs">
+                  <div class="input-inline">
+                    <label>Icon / Emoji</label>
+                    <input type="text" [(ngModel)]="m.emoji" class="modal-input emoji-input" placeholder="🌍" />
+                  </div>
+                  <div class="input-inline flex-grow">
+                    <label>Full Name *</label>
+                    <input type="text" [(ngModel)]="m.name" class="modal-input" placeholder="Aniket Kadam" />
+                  </div>
+                </div>
+                <div class="pm-row-2">
+                  <div class="pm-form-group">
+                    <label>Role / Designation</label>
+                    <input type="text" [(ngModel)]="m.role" class="modal-input" placeholder="Travel Experience Designer" />
+                  </div>
+                  <div class="pm-form-group">
+                    <label>Phone Number</label>
+                    <input type="text" [(ngModel)]="m.phone" class="modal-input" placeholder="9321565649" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 12: Contact Page Master -->
+    <section class="tab-pane" *ngIf="activeTab === 'contact-master'">
+      <div class="page-master-wrapper">
+        <div class="pm-header-bar">
+          <div>
+            <h2>Contact Us Page Master</h2>
+            <p class="pm-desc">Customize office addresses, support emails, 24/7 helplines, WhatsApp numbers, and operating hours.</p>
+          </div>
+          <button class="btn-save-master" (click)="saveContactSettings()" [disabled]="savingSettings">
+            <span *ngIf="!savingSettings">💾 Save Contact Master</span>
+            <span *ngIf="savingSettings">⏳ Saving Changes...</span>
+          </button>
+        </div>
+
+        <div class="pm-grid">
+          <div class="pm-card">
+            <h3>Hero Title &amp; Intro</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Hero Eyebrow</label>
+                <input type="text" [(ngModel)]="contactSettings.heroEyebrow" class="modal-input" placeholder="Contact" />
+              </div>
+              <div class="pm-form-group">
+                <label>Hero Main Heading *</label>
+                <input type="text" [(ngModel)]="contactSettings.heroTitle" class="modal-input" placeholder="Get in touch with us." />
+              </div>
+            </div>
+            <div class="pm-form-group">
+              <label>Hero Subtitle</label>
+              <textarea [(ngModel)]="contactSettings.heroSubtitle" class="modal-textarea" rows="2"></textarea>
+            </div>
+
+            <h3 style="margin-top: 24px;">Office Address Card</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Office Card Title</label>
+                <input type="text" [(ngModel)]="contactSettings.officeTitle" class="modal-input" placeholder="Our Office" />
+              </div>
+              <div class="pm-form-group">
+                <label>WhatsApp Number</label>
+                <input type="text" [(ngModel)]="contactSettings.whatsappNumber" class="modal-input" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+            <div class="pm-form-group">
+              <label>Office Physical Address</label>
+              <textarea [(ngModel)]="contactSettings.officeAddress" class="modal-textarea" rows="2" placeholder="Tower B, Bandra-Kurla Complex&#10;Mumbai 400051, India"></textarea>
+            </div>
+
+            <h3 style="margin-top: 24px;">Email Support Card</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Email Card Title</label>
+                <input type="text" [(ngModel)]="contactSettings.emailTitle" class="modal-input" placeholder="Email Support" />
+              </div>
+              <div class="pm-form-group">
+                <label>Support Email Address *</label>
+                <input type="email" [(ngModel)]="contactSettings.supportEmail" class="modal-input" placeholder="common@convis.ai" />
+              </div>
+            </div>
+
+            <h3 style="margin-top: 24px;">Phone &amp; 24/7 Helpline Cards</h3>
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Phone Card Title</label>
+                <input type="text" [(ngModel)]="contactSettings.phoneTitle" class="modal-input" placeholder="Direct Line" />
+              </div>
+              <div class="pm-form-group">
+                <label>Primary Phone Number</label>
+                <input type="text" [(ngModel)]="contactSettings.phonePrimary" class="modal-input" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+            <div class="pm-form-group">
+              <label>Operating Timings</label>
+              <input type="text" [(ngModel)]="contactSettings.phoneHours" class="modal-input" placeholder="Monday to Saturday, 9 AM to 8 PM" />
+            </div>
+
+            <div class="pm-row-2">
+              <div class="pm-form-group">
+                <label>Helpline Card Title</label>
+                <input type="text" [(ngModel)]="contactSettings.helplineTitle" class="modal-input" placeholder="Help Line (24 hours)" />
+              </div>
+              <div class="pm-form-group">
+                <label>24/7 Helpline Number</label>
+                <input type="text" [(ngModel)]="contactSettings.helplineNumber" class="modal-input" placeholder="+91 11000 00000" />
+              </div>
+            </div>
+            <div class="pm-form-group">
+              <label>Helpline Note</label>
+              <input type="text" [(ngModel)]="contactSettings.helplineNote" class="modal-input" placeholder="Open 24/7 round-the-clock for our travellers" />
+            </div>
+          </div>
+
+          <!-- Live Contact Cards Preview -->
+          <div class="pm-card pm-preview-card">
+            <h3>Live Contact Cards Preview</h3>
+            <div class="live-contact-cards">
+              <div class="lcc-item">
+                <h4>{{ contactSettings.officeTitle }}</h4>
+                <p style="white-space: pre-line;">{{ contactSettings.officeAddress }}</p>
+              </div>
+              <div class="lcc-item">
+                <h4>{{ contactSettings.emailTitle }}</h4>
+                <p>{{ contactSettings.supportEmail }}</p>
+              </div>
+              <div class="lcc-item">
+                <h4>{{ contactSettings.phoneTitle }}</h4>
+                <p>{{ contactSettings.phonePrimary }}<br><small>{{ contactSettings.phoneHours }}</small></p>
+              </div>
+              <div class="lcc-item highlight">
+                <h4>{{ contactSettings.helplineTitle }}</h4>
+                <p>{{ contactSettings.helplineNumber }}<br><small>{{ contactSettings.helplineNote }}</small></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-pane" *ngIf="activeTab === 'regions'"><app-admin-crud [config]="regionsConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'departures'"><app-admin-crud [config]="departuresConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'package-photos'"><app-admin-crud [config]="photosConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'enquiries'"><app-admin-crud [config]="enquiriesConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'reviews'"><app-admin-crud [config]="reviewsConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'testimonials'"><app-admin-crud [config]="testimonialsConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'features'"><app-admin-crud [config]="featuresConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'faqs'"><app-admin-crud [config]="faqsConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'subscribers'"><app-admin-crud [config]="subscribersConfig"></app-admin-crud></section>
+    <section class="tab-pane" *ngIf="activeTab === 'homepage-master'"><app-admin-settings-form settingKey="homepage" [sections]="homepageSections"></app-admin-settings-form></section>
+    <section class="tab-pane" *ngIf="activeTab === 'seo-master'"><app-admin-settings-form settingKey="seo" [sections]="seoSections"></app-admin-settings-form></section>
+    <section class="tab-pane" *ngIf="activeTab === 'policies-master'"><app-admin-settings-form settingKey="policies" [sections]="policySections"></app-admin-settings-form></section>
+
+    <section class="tab-pane" *ngIf="activeTab === 'account'">
+      <form class="account-card" (ngSubmit)="changePassword()" novalidate>
+        <h3>Change your password</h3>
+        <p>Signed in as {{ currentAdmin?.email }} ({{ roleLabel }}).</p>
+        <label for="pw-current">Current password</label>
+        <input id="pw-current" class="modal-input" type="password" name="current" autocomplete="current-password" [(ngModel)]="passwordForm.current" />
+        <label for="pw-new">New password (at least 8 characters)</label>
+        <input id="pw-new" class="modal-input" type="password" name="next" autocomplete="new-password" [(ngModel)]="passwordForm.next" />
+        <label for="pw-confirm">Repeat new password</label>
+        <input id="pw-confirm" class="modal-input" type="password" name="confirm" autocomplete="new-password" [(ngModel)]="passwordForm.confirm" />
+        <button class="btn-primary-action" type="submit" [disabled]="changingPassword">{{ changingPassword ? 'Saving...' : 'Change password' }}</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==================== UNIVERSAL EDIT / CREATE MODAL ==================== -->
+  <div class="modal-overlay" *ngIf="modalOpen" (click)="closeModal()">
+    <div class="modal-card" [class.modal-wide]="activeModal === 'call-entry' || activeModal === 'quotation'" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="title-with-badge">
+            <h2>
+              <span *ngIf="activeModal === 'call-entry'">{{ modalMode === 'create' ? '📞 Log New Call Inquiry' : '✏️ Edit Call Inquiry Entry' }}</span>
+              <span *ngIf="activeModal === 'quotation'">{{ modalMode === 'create' ? '📜 Generate Official Quotation' : '✏️ Edit Quotation Proposal' }}</span>
+              <span *ngIf="activeModal !== 'call-entry' && activeModal !== 'quotation'">
+                {{ modalMode === 'create' ? 'Add New' : 'Edit' }} {{ activeModal | titlecase }}
+              </span>
+            </h2>
+            <span class="modal-mode-pill" *ngIf="activeModal === 'call-entry'">CRM Lead Record</span>
+            <span class="modal-mode-pill gold" *ngIf="activeModal === 'quotation'">Official Proposal</span>
+          </div>
+          <p class="modal-sub">
+            <span *ngIf="activeModal === 'call-entry'">Capture caller inquiry details, travel dates, group size, budget &amp; scheduled follow-ups</span>
+            <span *ngIf="activeModal === 'quotation'">Generate official price proposal with automated GST, discount &amp; itinerary specifications</span>
+          </p>
+        </div>
+        <button class="modal-close" (click)="closeModal()" title="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. Destination Form -->
+        <div *ngIf="activeModal === 'destinations'" class="modal-form-grid">
+          <div class="form-col full">
+            <label>Package Title *</label>
+            <input type="text" [(ngModel)]="destForm.name" class="modal-input" placeholder="e.g. Kedarnath — Sacred Himalayan Shrine" />
+          </div>
+
+          <div class="form-col half">
+            <label>Theme label (optional)</label>
+            <input type="text" [(ngModel)]="destForm.era" class="modal-input" placeholder="e.g. Vedic Himalayas" />
+          </div>
+
+          <div class="form-col half">
+            <label>Short tag (optional)</label>
+            <input type="text" [(ngModel)]="destForm.yearLabel" class="modal-input" placeholder="e.g. 8th Century CE" />
+          </div>
+
+          <div class="form-col half">
+            <label>Location shown on tour *</label>
+            <input type="text" [(ngModel)]="destForm.location" class="modal-input" placeholder="e.g. Uttarakhand" />
+          </div>
+
+          <div class="form-col half">
+            <label>Destination</label>
+            <select [(ngModel)]="destForm.regionId" class="modal-select">
+              <option [ngValue]="null">Not assigned</option>
+              <option *ngFor="let region of regionOptions" [ngValue]="region.id">{{ region.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Tour type</label>
+            <select [(ngModel)]="destForm.tourType" class="modal-select">
+              <option value="domestic">Domestic</option>
+              <option value="international">International</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Availability</label>
+            <select [(ngModel)]="destForm.availability" class="modal-select">
+              <option value="available">Available</option>
+              <option value="on_request">Available on request</option>
+              <option value="sold_out">Sold out</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Price note</label>
+            <input type="text" [(ngModel)]="destForm.priceNote" class="modal-input" placeholder="per person" />
+          </div>
+
+          <div class="form-col half">
+            <label>Tour Category *</label>
+            <select [(ngModel)]="destForm.category" class="modal-select">
+              <ng-container *ngFor="let category of categories">
+                <option *ngIf="category.slug !== 'all'" [value]="category.slug">{{ category.name }}</option>
+              </ng-container>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Price in INR (₹) *</label>
+            <input type="number" [(ngModel)]="destForm.priceInr" class="modal-input" placeholder="14999" />
+          </div>
+
+          <div class="form-col half">
+            <label>Duration (Days) *</label>
+            <input type="number" [(ngModel)]="destForm.durationDays" class="modal-input" placeholder="4" />
+          </div>
+
+          <div class="form-col half">
+            <label>Difficulty Level</label>
+            <select [(ngModel)]="destForm.difficulty" class="modal-select">
+              <option value="Easy">Easy</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Adventurous">Adventurous</option>
+              <option value="Intense">Intense</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Emoji Badge</label>
+            <input type="text" [(ngModel)]="destForm.imageEmoji" class="modal-input" placeholder="🏔️" />
+          </div>
+
+          <!-- Photo Upload & Preview -->
+          <div class="form-col full upload-section">
+            <label>Package Cover Photo *</label>
+            <div class="upload-dropzone">
+              <img
+                [src]="destPreview || (destForm.imageUrl | mediaUrl)"
+                alt="Preview"
+                class="upload-preview"
+                (error)="onImageError($event)"
+              />
+              <div class="upload-controls">
+                <input
+                  type="file"
+                  id="dest-file-input"
+                  (change)="onFileUpload($event, 'destinations')"
+                  accept="image/*"
+                  class="file-input-hidden"
+                />
+                <div class="upload-action-row">
+                  <label for="dest-file-input" class="btn-upload-file">
+                    <span *ngIf="uploadStatus['destinations'] !== 'uploading'">📁 Choose Image from Computer</span>
+                    <span *ngIf="uploadStatus['destinations'] === 'uploading'">⏳ Uploading {{ uploadProgressName }}...</span>
+                  </label>
+                  <span *ngIf="uploadStatus['destinations'] === 'success'" class="upload-success-badge">
+                    ✓ Image uploaded &amp; linked!
+                  </span>
+                </div>
+
+                <div class="or-divider">or choose from preloaded travel library:</div>
+                <div class="quick-asset-picker">
+                  <button
+                    type="button"
+                    *ngFor="let sample of sampleDestImages"
+                    class="asset-chip"
+                    [class.selected]="destForm.imageUrl === sample.url"
+                    (click)="selectSampleImage('destinations', sample.url)"
+                    [title]="sample.name"
+                  >
+                    <img [src]="sample.url | mediaUrl" [alt]="sample.name" />
+                    <span>{{ sample.name }}</span>
+                  </button>
+                </div>
+
+                <div class="or-divider">or direct image URL / asset path:</div>
+                <input type="text" [(ngModel)]="destForm.imageUrl" class="modal-input" placeholder="assets/images/destinations/kedarnath.jpg or https://..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col full">
+            <label>Package Highlights (Separated by | symbol)</label>
+            <input
+              type="text"
+              [ngModel]="highlightsString"
+              (ngModelChange)="setHighlightsString($event)"
+              class="modal-input"
+              placeholder="VIP Darshan|Helicopter Ride|4-Star Stay|AC Transfers"
+            />
+          </div>
+
+          <div class="form-col full">
+            <label>Short Description (Card Summary) *</label>
+            <textarea [(ngModel)]="destForm.shortDescription" class="modal-textarea" rows="2"></textarea>
+          </div>
+
+          <div class="form-col full">
+            <label>Comprehensive Journey Description *</label>
+            <textarea [(ngModel)]="destForm.description" class="modal-textarea" rows="4"></textarea>
+          </div>
+
+          <div class="form-col half">
+            <label>Included (one per line)</label>
+            <textarea [(ngModel)]="inclusionsText" class="modal-textarea" rows="6"></textarea>
+          </div>
+
+          <div class="form-col half">
+            <label>Not included (one per line)</label>
+            <textarea [(ngModel)]="exclusionsText" class="modal-textarea" rows="6"></textarea>
+          </div>
+
+          <div class="form-col half">
+            <label>URL slug</label>
+            <input type="text" [(ngModel)]="destForm.slug" class="modal-input" placeholder="Created from the name if left blank" />
+          </div>
+
+          <div class="form-col half">
+            <label>SEO title</label>
+            <input type="text" [(ngModel)]="destForm.metaTitle" class="modal-input" />
+          </div>
+
+          <div class="form-col full">
+            <label>SEO description</label>
+            <textarea [(ngModel)]="destForm.metaDescription" class="modal-textarea" rows="2"></textarea>
+          </div>
+
+          <div class="form-col full checkbox-row">
+            <label>
+              <input type="checkbox" [(ngModel)]="destForm.isActive" />
+              <span>Show this tour on the website</span>
+            </label>
+          </div>
+
+          <div class="form-col full checkbox-row">
+            <label>
+              <input type="checkbox" [(ngModel)]="destForm.isFeatured" />
+              <span>Mark as Featured Destination on Homepage</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Document Form -->
+        <div *ngIf="activeModal === 'documents'" class="modal-form-grid">
+          <div class="form-col full">
+            <label>Document Title *</label>
+            <input type="text" [(ngModel)]="docForm.title" class="modal-input" placeholder="e.g. Kedarnath Helicopter Priority Pass" />
+          </div>
+
+          <div class="form-col half">
+            <label>Document Category / Type *</label>
+            <select [(ngModel)]="docForm.documentType" class="modal-select">
+              <option value="Tour Voucher">Tour Voucher</option>
+              <option value="Permit / Pass">Permit / Pass</option>
+              <option value="Safety & Guidelines">Safety &amp; Guidelines</option>
+              <option value="Terms & Policies">Terms &amp; Policies</option>
+              <option value="Itinerary PDF">Itinerary PDF</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Link to Package (Optional)</label>
+            <select [(ngModel)]="docForm.destinationId" class="modal-select">
+              <option [ngValue]="null">General Company Document</option>
+              <option *ngFor="let d of destinations" [ngValue]="d.id">{{ d.name }}</option>
+            </select>
+          </div>
+
+          <!-- Document Upload -->
+          <div class="form-col full upload-section">
+            <label>Attach File (PDF, Word, TXT, or Image) *</label>
+            <div class="upload-dropzone">
+              <div class="doc-icon-display">📄</div>
+              <div class="upload-controls">
+                <input
+                  type="file"
+                  id="doc-file-input"
+                  (change)="onFileUpload($event, 'documents')"
+                  accept=".pdf,.doc,.docx,.txt,image/*"
+                  class="file-input-hidden"
+                />
+                <label for="doc-file-input" class="btn-upload-file">
+                  <span>📁 Upload Document from Computer</span>
+                </label>
+                <div *ngIf="docForm.fileName" class="selected-file-label">
+                  Selected: <b>{{ docForm.fileName }}</b> ({{ docForm.fileSizeKb }} KB)
+                </div>
+                <input type="text" [(ngModel)]="docForm.fileUrl" class="modal-input" placeholder="assets/documents/voucher.pdf" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col full">
+            <label>Description &amp; Instructions</label>
+            <textarea [(ngModel)]="docForm.description" class="modal-textarea" rows="3" placeholder="Explain what travelers need this document for..."></textarea>
+          </div>
+
+          <div class="form-col full checkbox-row">
+            <label>
+              <input type="checkbox" [(ngModel)]="docForm.isActive" />
+              <span>Visible to travelers &amp; customers</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. User Form -->
+        <div *ngIf="activeModal === 'users'" class="modal-form-grid">
+          <div class="form-col half">
+            <label>Full Name *</label>
+            <input type="text" [(ngModel)]="userForm.fullName" class="modal-input" placeholder="Aarav Sharma" />
+          </div>
+
+          <div class="form-col half">
+            <label>Email Address *</label>
+            <input type="email" [(ngModel)]="userForm.email" class="modal-input" placeholder="user@kaalyatri.com" />
+          </div>
+
+          <div class="form-col half">
+            <label>Phone Number</label>
+            <input type="text" [(ngModel)]="userForm.phone" class="modal-input" placeholder="+91 9876543210" />
+          </div>
+
+          <div class="form-col half">
+            <label>{{ modalMode === 'create' ? 'Account Password *' : 'Change Password (optional)' }}</label>
+            <input type="password" [(ngModel)]="userForm.password" class="modal-input" placeholder="••••••••••••" />
+          </div>
+
+          <div class="form-col half">
+            <label>Role</label>
+            <select [(ngModel)]="userForm.role" class="modal-select">
+              <option value="admin">Administrator: everything</option>
+              <option value="editor">Content editor: tours and website content</option>
+              <option value="sales">Sales: bookings, enquiries, calls and quotes</option>
+            </select>
+          </div>
+
+          <div class="form-col half checkbox-row">
+            <label>
+              <input type="checkbox" [(ngModel)]="userForm.isAdmin" />
+              <span>Can log in to the admin panel</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Hero Banner Form -->
+        <div *ngIf="activeModal === 'banners'" class="modal-form-grid">
+          <div class="form-col half">
+            <label>Badge Header Tag</label>
+            <input type="text" [(ngModel)]="bannerForm.badgeText" class="modal-input" placeholder="SACRED EXPEDITION" />
+          </div>
+
+          <div class="form-col half">
+            <label>Display Order Sequence</label>
+            <input type="number" [(ngModel)]="bannerForm.displayOrder" class="modal-input" placeholder="1" />
+          </div>
+
+          <div class="form-col half">
+            <label>Banner Title *</label>
+            <input type="text" [(ngModel)]="bannerForm.title" class="modal-input" placeholder="Sacred Kedarnath" />
+          </div>
+
+          <div class="form-col half">
+            <label>Title Highlight Text (Gold Accent) *</label>
+            <input type="text" [(ngModel)]="bannerForm.titleHighlight" class="modal-input" placeholder="Dham Yatra." />
+          </div>
+
+          <div class="form-col full">
+            <label>Subtitle &amp; Journey Description</label>
+            <textarea [(ngModel)]="bannerForm.subtitle" class="modal-textarea" rows="2"></textarea>
+          </div>
+
+          <!-- Banner Image Upload -->
+          <div class="form-col full upload-section">
+            <label>High-Res Slide Background Image *</label>
+            <div class="upload-dropzone">
+              <img
+                [src]="bannerPreview || (bannerForm.imageUrl | mediaUrl:'assets/images/hero/kedarnath.jpg')"
+                alt="Banner Preview"
+                class="upload-preview"
+                (error)="onImageError($event)"
+              />
+              <div class="upload-controls">
+                <input
+                  type="file"
+                  id="banner-file-input"
+                  (change)="onFileUpload($event, 'hero')"
+                  accept="image/*"
+                  class="file-input-hidden"
+                />
+                <div class="upload-action-row">
+                  <label for="banner-file-input" class="btn-upload-file">
+                    <span *ngIf="uploadStatus['hero'] !== 'uploading'">📁 Upload Banner Image</span>
+                    <span *ngIf="uploadStatus['hero'] === 'uploading'">⏳ Uploading {{ uploadProgressName }}...</span>
+                  </label>
+                  <span *ngIf="uploadStatus['hero'] === 'success'" class="upload-success-badge">
+                    ✓ Banner image uploaded!
+                  </span>
+                </div>
+
+                <div class="or-divider">or choose from preloaded hero slides:</div>
+                <div class="quick-asset-picker">
+                  <button
+                    type="button"
+                    *ngFor="let sample of sampleHeroImages"
+                    class="asset-chip"
+                    [class.selected]="bannerForm.imageUrl === sample.url"
+                    (click)="selectSampleImage('hero', sample.url)"
+                    [title]="sample.name"
+                  >
+                    <img [src]="sample.url | mediaUrl" [alt]="sample.name" />
+                    <span>{{ sample.name }}</span>
+                  </button>
+                </div>
+
+                <div class="or-divider">or direct banner image URL:</div>
+                <input type="text" [(ngModel)]="bannerForm.imageUrl" class="modal-input" placeholder="assets/images/hero/kedarnath.jpg or https://..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col half">
+            <label>CTA Button Text</label>
+            <input type="text" [(ngModel)]="bannerForm.ctaText" class="modal-input" placeholder="Explore Package" />
+          </div>
+
+          <div class="form-col half">
+            <label>CTA Route Link</label>
+            <input type="text" [(ngModel)]="bannerForm.ctaLink" class="modal-input" placeholder="/destinations" />
+          </div>
+
+          <div class="form-col full checkbox-row">
+            <label>
+              <input type="checkbox" [(ngModel)]="bannerForm.isActive" />
+              <span>Display in active hero carousel</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Category Form -->
+        <div *ngIf="activeModal === 'categories'" class="modal-form-grid">
+          <div class="form-col half">
+            <label>Category Name *</label>
+            <input type="text" [(ngModel)]="categoryForm.name" class="modal-input" placeholder="e.g. Royal Heritage" />
+          </div>
+
+          <div class="form-col half">
+            <label>Emoji Icon</label>
+            <input type="text" [(ngModel)]="categoryForm.icon" class="modal-input" placeholder="🏰" />
+          </div>
+
+          <div class="form-col half">
+            <label>URL Slug</label>
+            <input type="text" [(ngModel)]="categoryForm.slug" class="modal-input" placeholder="heritage" />
+          </div>
+
+          <div class="form-col half">
+            <label>Display Order</label>
+            <input type="number" [(ngModel)]="categoryForm.displayOrder" class="modal-input" placeholder="1" />
+          </div>
+
+          <div class="form-col full">
+            <label>Description</label>
+            <textarea [(ngModel)]="categoryForm.description" class="modal-textarea" rows="2"></textarea>
+          </div>
+        </div>
+
+        <!-- 6. Gallery Form -->
+        <div *ngIf="activeModal === 'gallery'" class="modal-form-grid">
+          <div class="form-col half">
+            <label>Photo Title / Caption *</label>
+            <input type="text" [(ngModel)]="galleryForm.label" class="modal-input" placeholder="Amber Fort Courtyard" />
+          </div>
+
+          <div class="form-col half">
+            <label>Location</label>
+            <input type="text" [(ngModel)]="galleryForm.location" class="modal-input" placeholder="Jaipur, Rajasthan" />
+          </div>
+
+          <!-- Gallery Photo Upload -->
+          <div class="form-col full upload-section">
+            <label>Gallery Photograph *</label>
+            <div class="upload-dropzone">
+              <img
+                [src]="galleryPreview || (galleryForm.url | mediaUrl:'assets/images/gallery/taj-mahal.jpg')"
+                alt="Gallery Preview"
+                class="upload-preview"
+                (error)="onImageError($event)"
+              />
+              <div class="upload-controls">
+                <input
+                  type="file"
+                  id="gallery-file-input"
+                  (change)="onFileUpload($event, 'gallery')"
+                  accept="image/*"
+                  class="file-input-hidden"
+                />
+                <div class="upload-action-row">
+                  <label for="gallery-file-input" class="btn-upload-file">
+                    <span *ngIf="uploadStatus['gallery'] !== 'uploading'">📁 Upload Photo</span>
+                    <span *ngIf="uploadStatus['gallery'] === 'uploading'">⏳ Uploading {{ uploadProgressName }}...</span>
+                  </label>
+                  <span *ngIf="uploadStatus['gallery'] === 'success'" class="upload-success-badge">
+                    ✓ Gallery photo uploaded!
+                  </span>
+                </div>
+
+                <div class="or-divider">or choose from preloaded gallery library:</div>
+                <div class="quick-asset-picker">
+                  <button
+                    type="button"
+                    *ngFor="let sample of sampleGalleryImages"
+                    class="asset-chip"
+                    [class.selected]="galleryForm.url === sample.url"
+                    (click)="selectSampleImage('gallery', sample.url)"
+                    [title]="sample.name"
+                  >
+                    <img [src]="sample.url | mediaUrl" [alt]="sample.name" />
+                    <span>{{ sample.name }}</span>
+                  </button>
+                </div>
+
+                <div class="or-divider">or direct image URL:</div>
+                <input type="text" [(ngModel)]="galleryForm.url" class="modal-input" placeholder="assets/images/gallery/taj-mahal.jpg or https://..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col half">
+            <label>Display Sequence</label>
+            <input type="number" [(ngModel)]="galleryForm.displayOrder" class="modal-input" placeholder="1" />
+          </div>
+        </div>
+
+        <!-- 7. Call Entry Form -->
+        <div *ngIf="activeModal === 'call-entry'" class="call-modal-layout">
+          <!-- Card 1: Caller Contact Profile -->
+          <div class="call-form-card">
+            <div class="card-header-line">
+              <span class="icon">👤</span>
+              <h4>Caller Contact Details</h4>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Caller / Lead Name <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">👤</span>
+                  <input type="text" [(ngModel)]="callForm.callerName" class="modal-input" placeholder="e.g. Vikramaditya Singh" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Contact Phone Number <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">📞</span>
+                  <input type="text" [(ngModel)]="callForm.phone" class="modal-input" placeholder="e.g. +91 99887 65432" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Email Address</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">✉️</span>
+                  <input type="email" [(ngModel)]="callForm.email" class="modal-input" placeholder="e.g. vikram@gmail.com" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Caller City / Location</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">📍</span>
+                  <input type="text" [(ngModel)]="callForm.city" class="modal-input" placeholder="e.g. Jaipur, Rajasthan" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Tour Preference & Group Details -->
+          <div class="call-form-card">
+            <div class="card-header-line">
+              <span class="icon">🏔️</span>
+              <h4>Tour Preferences &amp; Group Requirements</h4>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Destination Master Package</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">🧭</span>
+                  <select [(ngModel)]="callForm.destinationId" class="modal-input">
+                    <option [ngValue]="undefined">Custom / Multiple Destinations Tour</option>
+                    <option *ngFor="let d of destinations" [ngValue]="d.id">{{ d.name }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Custom Package Title (Optional)</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">🏷️</span>
+                  <input type="text" [(ngModel)]="callForm.destinationName" class="modal-input" placeholder="e.g. 12 Jyotirlinga Circuit" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Group Size (Pax Count)</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">👥</span>
+                  <input type="number" min="1" [(ngModel)]="callForm.paxCount" class="modal-input" placeholder="2" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Estimated Budget (₹ INR)</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">₹</span>
+                  <input type="number" [(ngModel)]="callForm.budget" class="modal-input" placeholder="e.g. 75000" />
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Target Travel Dates / Season</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">📅</span>
+                  <input type="text" [(ngModel)]="callForm.travelDatePreference" class="modal-input" placeholder="e.g. Diwali Holidays / Nov 2026" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Lead Pipeline & Operations -->
+          <div class="call-form-card">
+            <div class="card-header-line">
+              <span class="icon">⚡</span>
+              <h4>Lead Status &amp; Follow-up Schedule</h4>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Inquiry Channel</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">📶</span>
+                  <select [(ngModel)]="callForm.callType" class="modal-input">
+                    <option value="Inbound">Inbound Phone Call</option>
+                    <option value="Outbound">Outbound Call</option>
+                    <option value="Website Inquiry">Website Online Lead</option>
+                    <option value="WhatsApp">WhatsApp Chat</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Lead Call Status</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">🎯</span>
+                  <select [(ngModel)]="callForm.callStatus" class="modal-input">
+                    <option value="New Lead">New Lead (Fresh Inquiry)</option>
+                    <option value="In Discussion">In Discussion (Requirements)</option>
+                    <option value="Callback Scheduled">Callback Scheduled</option>
+                    <option value="Quotation Sent">Quotation Sent</option>
+                    <option value="Converted">Converted to Tour</option>
+                    <option value="Lost / Closed">Lost / Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Next Scheduled Follow-up</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">⏰</span>
+                  <input type="datetime-local" [(ngModel)]="callForm.nextFollowupDate" class="modal-input" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Assigned Executive</label>
+                <div class="input-icon-wrap">
+                  <span class="field-icon">💼</span>
+                  <input type="text" [(ngModel)]="callForm.assignedTo" class="modal-input" placeholder="e.g. Siddhant Sonawane" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Discussion Notes -->
+          <div class="call-form-card">
+            <div class="card-header-line">
+              <span class="icon">📝</span>
+              <h4>Discussion Notes &amp; Special Requirements</h4>
+            </div>
+            <div class="form-group full-width">
+              <textarea
+                [(ngModel)]="callForm.notes"
+                class="modal-input textarea"
+                rows="3"
+                placeholder="Enter client inquiries, specific requests (e.g. ground floor rooms, wheelchair access, helicopter passes, pure vegetarian food, guide preference)..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Quotation Form -->
+        <div *ngIf="activeModal === 'quotation'" class="modal-form-grid">
+          <div class="form-col half">
+            <label>Customer Full Name *</label>
+            <input type="text" [(ngModel)]="quoteForm.customerName" class="modal-input" placeholder="e.g. Pooja Sharma" />
+          </div>
+
+          <div class="form-col half">
+            <label>Customer Phone Number *</label>
+            <input type="text" [(ngModel)]="quoteForm.customerPhone" class="modal-input" placeholder="e.g. +91 98112 56789" />
+          </div>
+
+          <div class="form-col half">
+            <label>Customer Email</label>
+            <input type="email" [(ngModel)]="quoteForm.customerEmail" class="modal-input" placeholder="e.g. pooja@yahoo.com" />
+          </div>
+
+          <div class="form-col half">
+            <label>Customer City</label>
+            <input type="text" [(ngModel)]="quoteForm.customerCity" class="modal-input" placeholder="e.g. Delhi NCR" />
+          </div>
+
+          <div class="form-col half">
+            <label>Destination Master Package</label>
+            <select [(ngModel)]="quoteForm.destinationId" (change)="onQuoteDestinationChange()" class="modal-input">
+              <option [ngValue]="undefined">Select or Custom Package...</option>
+              <option *ngFor="let d of destinations" [ngValue]="d.id">{{ d.name }} (₹{{ d.priceInr }})</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Linked Call Reference</label>
+            <select [(ngModel)]="quoteForm.callEntryId" class="modal-input">
+              <option [ngValue]="undefined">Direct Quotation (No Call)</option>
+              <option *ngFor="let c of calls" [ngValue]="c.id">{{ c.callNumber }} — {{ c.callerName }}</option>
+            </select>
+          </div>
+
+          <div class="form-col full">
+            <label>Official Proposal / Package Title *</label>
+            <input type="text" [(ngModel)]="quoteForm.packageName" class="modal-input" placeholder="e.g. Kedarnath VIP Helicopter &amp; Heritage Stay" />
+          </div>
+
+          <div class="form-col third">
+            <label>Duration (Days)</label>
+            <input type="number" min="1" [(ngModel)]="quoteForm.durationDays" class="modal-input" placeholder="5" />
+          </div>
+
+          <div class="form-col third">
+            <label>Tentative Travel Date</label>
+            <input type="date" [(ngModel)]="quoteForm.travelDate" class="modal-input" />
+          </div>
+
+          <div class="form-col third">
+            <label>Proposal Validity Until</label>
+            <input type="date" [(ngModel)]="quoteForm.validUntil" class="modal-input" />
+          </div>
+
+          <div class="form-col half">
+            <label>Accommodation Category</label>
+            <select [(ngModel)]="quoteForm.hotelCategory" class="modal-input">
+              <option value="Standard (2-Star)">Standard (2-Star)</option>
+              <option value="Deluxe (3-Star)">Deluxe (3-Star)</option>
+              <option value="Super Deluxe (4-Star)">Super Deluxe (4-Star)</option>
+              <option value="Luxury (5-Star / Heritage)">Luxury (5-Star / Heritage)</option>
+              <option value="Premium Tented Camp">Premium Tented Camp</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Transport &amp; Transfers</label>
+            <select [(ngModel)]="quoteForm.transportType" class="modal-input">
+              <option value="AC Sedan">AC Sedan (Dzire / Etios)</option>
+              <option value="AC Innova / SUV">AC Innova / Crysta SUV</option>
+              <option value="Luxury Tempo Traveller">Luxury Tempo Traveller (12/17 seater)</option>
+              <option value="Helicopter Shuttle">Helicopter Shuttle + Local SUV</option>
+              <option value="Luxury Volvo Coach">Luxury Volvo Coach</option>
+            </select>
+          </div>
+
+          <!-- Live Financial Computation Block -->
+          <div class="form-col full quote-calc-box">
+            <div class="calc-header">
+              <h4>💰 Financial Breakdown &amp; Grand Total Calculator</h4>
+              <span class="calc-badge">Auto Computed</span>
+            </div>
+            <div class="calc-grid">
+              <div class="calc-item">
+                <label>Base Price / Pax (₹)</label>
+                <input type="number" [(ngModel)]="quoteForm.basePricePerPerson" (input)="calculateQuoteFinancials()" class="modal-input" />
+              </div>
+              <div class="calc-item">
+                <label>Pax Count</label>
+                <input type="number" min="1" [(ngModel)]="quoteForm.paxCount" (input)="calculateQuoteFinancials()" class="modal-input" />
+              </div>
+              <div class="calc-item">
+                <label>Total Base (₹)</label>
+                <input type="number" [value]="quoteForm.totalBaseAmount" readonly class="modal-input readonly-input" />
+              </div>
+              <div class="calc-item">
+                <label>Discount (₹)</label>
+                <input type="number" [(ngModel)]="quoteForm.discountAmount" (input)="calculateQuoteFinancials()" class="modal-input" />
+              </div>
+              <div class="calc-item">
+                <label>GST / Tax %</label>
+                <input type="number" [(ngModel)]="quoteForm.taxPercent" (input)="calculateQuoteFinancials()" class="modal-input" />
+              </div>
+              <div class="calc-item grand-item">
+                <label>Grand Total (₹)</label>
+                <div class="grand-display">₹{{ quoteForm.grandTotal | number:'1.2-2' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col half">
+            <label>Package Inclusions (Line separated)</label>
+            <textarea [(ngModel)]="quoteForm.inclusions" class="modal-input textarea" rows="3" placeholder="Hotel stay, Daily breakfast, VIP Darshan token, Private AC Innova..."></textarea>
+          </div>
+
+          <div class="form-col half">
+            <label>Package Exclusions (Line separated)</label>
+            <textarea [(ngModel)]="quoteForm.exclusions" class="modal-input textarea" rows="3" placeholder="Airfare, Personal expenses, Laundry, Optional pony/horse rides..."></textarea>
+          </div>
+
+          <div class="form-col full">
+            <label>Terms, Conditions &amp; Payment Schedule</label>
+            <textarea [(ngModel)]="quoteForm.termsConditions" class="modal-input textarea" rows="2" placeholder="50% advance to confirm, cancellation policy..."></textarea>
+          </div>
+
+          <div class="form-col half">
+            <label>Quotation Status</label>
+            <select [(ngModel)]="quoteForm.status" class="modal-input">
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent</option>
+              <option value="Approved">Approved</option>
+              <option value="Converted to Booking">Converted to Booking</option>
+              <option value="Declined">Declined</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+
+          <div class="form-col half">
+            <label>Prepared By</label>
+            <input type="text" [(ngModel)]="quoteForm.createdBy" class="modal-input" placeholder="KaalYatri Desk" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" (click)="closeModal()">Cancel</button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'destinations'"
+          (click)="saveDestination()">
+          Save Destination
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'documents'"
+          (click)="saveDocument()">
+          Save Document
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'users'"
+          (click)="saveUser()">
+          Save User
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'banners'"
+          (click)="saveBanner()">
+          Save Banner
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'categories'"
+          (click)="saveCategory()">
+          Save Category
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'gallery'"
+          (click)="saveGalleryItem()">
+          Save Photo
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'call-entry'"
+          (click)="saveCall()">
+          Save Call Entry
+        </button>
+        <button
+          class="btn-modal-save"
+          *ngIf="activeModal === 'quotation'"
+          (click)="saveQuotation()">
+          Save Quotation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="deleteConfirmOpen" (click)="closeDeleteModal()">
+    <div class="modal-card delete-modal" (click)="$event.stopPropagation()">
+      <div class="delete-icon">⚠️</div>
+      <h2>Confirm Deletion</h2>
+      <p>Are you sure you want to permanently remove <strong>{{ deleteTarget?.name }}</strong>?</p>
+      <div class="modal-footer center">
+        <button class="btn-modal-cancel" (click)="closeDeleteModal()">Cancel</button>
+        <button class="btn-danger-confirm" (click)="executeDelete()">Yes, Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ITINERARY DAY MODAL ==================== -->
+  <div class="modal-overlay" *ngIf="itinModalOpen" (click)="closeItinModal()">
+    <div class="modal-card modal-wide" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="title-with-badge">
+            <h2>{{ itinModalMode === 'create' ? '🗓️ Add New Itinerary Day' : '✏️ Edit Itinerary Day' }}</h2>
+            <span class="modal-mode-pill gold">{{ selectedItinDestination?.name || 'Tour Itinerary' }}</span>
+          </div>
+          <p class="modal-sub">Configure day number, activity focus, schedule timing, accommodation and day cover photo</p>
+        </div>
+        <button class="modal-close" (click)="closeItinModal()" title="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-form-grid">
+          <div class="form-col half">
+            <label>Day Number *</label>
+            <input type="number" [(ngModel)]="itinForm.dayNumber" class="modal-input" placeholder="e.g. 1" min="1" />
+          </div>
+
+          <div class="form-col half">
+            <label>Day Title / Focus *</label>
+            <input type="text" [(ngModel)]="itinForm.title" class="modal-input" placeholder="e.g. Arrival in Haridwar — Ganga Aarti at Har Ki Pauri" />
+          </div>
+
+          <div class="form-col half">
+            <label>Activity Type</label>
+            <input type="text" [(ngModel)]="itinForm.activityType" class="modal-input" placeholder="e.g. Darshan &amp; Rituals, Trekking, Royal Heritage" />
+          </div>
+
+          <div class="form-col half">
+            <label>Timing / Operating Schedule</label>
+            <input type="text" [(ngModel)]="itinForm.timing" class="modal-input" placeholder="e.g. 06:00 AM – 08:30 PM" />
+          </div>
+
+          <div class="form-col half">
+            <label>Meals Included</label>
+            <input type="text" [(ngModel)]="itinForm.meals" class="modal-input" placeholder="e.g. Breakfast &amp; Dinner" />
+          </div>
+
+          <div class="form-col half">
+            <label>Stay / Hotel Accommodation</label>
+            <input type="text" [(ngModel)]="itinForm.stay" class="modal-input" placeholder="e.g. Deluxe Himalayan Camp / Hotel Bliss" />
+          </div>
+
+          <!-- Day Landmark Photo Upload -->
+          <div class="form-col full upload-section">
+            <label>Day Landmark Photo (Image URL or File Upload)</label>
+            <div class="upload-dropzone">
+              <img
+                *ngIf="itinDayPreview || itinForm.imageUrl"
+                [src]="itinDayPreview || (itinForm.imageUrl | mediaUrl)"
+                class="upload-preview-img"
+                alt="Day photo preview"
+                (error)="onImageError($event)"
+              />
+              <div class="dropzone-meta">
+                <input
+                  type="text"
+                  [(ngModel)]="itinForm.imageUrl"
+                  class="modal-input"
+                  placeholder="assets/images/itineraries/kedarnath-day1.jpg or web URL"
+                />
+                <label class="btn-file-select" style="margin-top: 8px;">
+                  📁 Upload Photo from Computer
+                  <input type="file" accept="image/*" (change)="onItinPhotoUpload($event, 'day')" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col full">
+            <label>Day Description / Summary Narrative *</label>
+            <textarea [(ngModel)]="itinForm.description" class="modal-textarea" rows="4" placeholder="Detailed description of what travelers will experience on this day..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" (click)="closeItinModal()">Cancel</button>
+        <button class="btn-modal-save" (click)="saveItineraryDay()">
+          {{ itinModalMode === 'create' ? 'Save Itinerary Day' : 'Update Day' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPOT MASTER MODAL ==================== -->
+  <div class="modal-overlay" *ngIf="spotModalOpen" (click)="closeSpotModal()">
+    <div class="modal-card modal-wide" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="title-with-badge">
+            <h2>{{ spotModalMode === 'create' ? '📍 Add Spot' : '✏️ Edit Spot Details' }}</h2>
+            <span class="modal-mode-pill gold" *ngIf="selectedDayForSpot">
+              Day {{ selectedDayForSpot.dayNumber || selectedDayForSpot.day_number }}
+            </span>
+            <span class="modal-mode-pill gold" *ngIf="!selectedDayForSpot">
+              Spot Master
+            </span>
+          </div>
+          <p class="modal-sub" *ngIf="selectedDayForSpot">
+            Linking to: <strong>{{ selectedDayForSpot.title }}</strong> ({{ selectedDayForSpot.destinationName }})
+          </p>
+          <p class="modal-sub" *ngIf="!selectedDayForSpot">
+            Connect spot to destination package and itinerary schedule with landmark photo
+          </p>
+        </div>
+        <button class="modal-close" (click)="closeSpotModal()" title="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-form-grid">
+          <!-- Package & Day Pickers (when adding directly from Spot Master) -->
+          <div class="form-col half" *ngIf="!selectedDayForSpot">
+            <label>Destination Package *</label>
+            <select
+              class="modal-select"
+              [ngModel]="spotModalDestId"
+              (ngModelChange)="onSpotModalDestChange($event)">
+              <option *ngFor="let dest of destinations" [value]="dest.id">
+                {{ dest.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-col half" *ngIf="!selectedDayForSpot">
+            <label>Itinerary Day *</label>
+            <select class="modal-select" [(ngModel)]="spotModalItinId">
+              <option *ngFor="let day of availableDaysForSpotModal" [value]="day.id">
+                Day {{ day.dayNumber || day.day_number }}: {{ day.title }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-col full">
+            <label>Spot / Landmark Name *</label>
+            <input type="text" [(ngModel)]="spotForm.name" class="modal-input" placeholder="e.g. Kedarnath Temple, Bhairavnath Mandir, Har Ki Pauri" />
+          </div>
+
+          <div class="form-col half">
+            <label>Activity / Significance Tag</label>
+            <input type="text" [(ngModel)]="spotForm.activityTag" class="modal-input" placeholder="e.g. Temple Darshan, Scenic Viewpoint, Trek, Aarti" />
+          </div>
+
+          <div class="form-col half">
+            <label>Best Time to Visit</label>
+            <input type="text" [(ngModel)]="spotForm.bestTime" class="modal-input" placeholder="e.g. Early Morning, Evening Aarti, Sunset" />
+          </div>
+
+          <div class="form-col half">
+            <label>Display Sequence Order</label>
+            <input type="number" [(ngModel)]="spotForm.displayOrder" class="modal-input" placeholder="1" min="1" />
+          </div>
+
+          <!-- Spot Image field input + upload (Requested by user) -->
+          <div class="form-col full upload-section">
+            <label>Spot Photo (Image URL or Upload) *</label>
+            <div class="upload-dropzone">
+              <img
+                *ngIf="spotPhotoPreview || spotForm.imageUrl"
+                [src]="spotPhotoPreview || (spotForm.imageUrl | mediaUrl)"
+                class="upload-preview-img"
+                alt="Spot photo preview"
+                (error)="onImageError($event)"
+              />
+              <div class="dropzone-meta">
+                <input
+                  type="text"
+                  [(ngModel)]="spotForm.imageUrl"
+                  class="modal-input"
+                  placeholder="e.g. assets/images/itineraries/kedarnath-temple.jpg or web URL"
+                />
+                <label class="btn-file-select" style="margin-top: 8px;">
+                  📁 Upload Spot Image
+                  <input type="file" accept="image/*" (change)="onItinPhotoUpload($event, 'spot')" hidden />
+                </label>
+                <small class="upload-hint">Upload custom spot photo or enter image path.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-col full">
+            <label>Spot Description &amp; Darshan Highlights</label>
+            <textarea [(ngModel)]="spotForm.description" class="modal-textarea" rows="3" placeholder="Brief history, significance, tips for darshan, photography spots..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" (click)="closeSpotModal()">Cancel</button>
+        <button class="btn-modal-save" (click)="saveSpot()">
+          {{ spotModalMode === 'create' ? 'Add Spot' : 'Update Spot' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFICIAL QUOTATION & TRAVEL PROPOSAL MODAL ==================== -->
+  <div class="modal-overlay quote-preview-overlay" *ngIf="quotePreviewModalOpen && selectedQuotation" (click)="closeQuotePreview()">
+    <div class="quote-proposal-document" (click)="$event.stopPropagation()">
+      <!-- Action Toolbar (Hidden during browser printing) -->
+      <div class="proposal-toolbar no-print">
+        <div class="toolbar-left">
+          <span class="toolbar-badge">Official Tour Proposal • {{ selectedQuotation.quotationNo }}</span>
+          <span class="status-pill" [ngClass]="'status-' + (selectedQuotation.status.toLowerCase().replace(' ', '-'))">
+            {{ selectedQuotation.status }}
+          </span>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn-print" (click)="printProposal()">
+            🖨️ Print / Save PDF
+          </button>
+          <button
+            class="btn-convert-booking"
+            *ngIf="selectedQuotation.status !== 'Converted to Booking'"
+            (click)="convertQuoteToBooking(selectedQuotation)">
+            🔄 Convert to Booking
+          </button>
+          <button class="btn-close-preview" (click)="closeQuotePreview()">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Printable Document Sheet -->
+      <div class="proposal-sheet printable-area">
+        <!-- Brand Header -->
+        <div class="proposal-header">
+          <div class="brand-block">
+            <div class="emblem-wrap">
+              <img src="assets/Kaalyatri.jpeg" alt="KaalYatri" class="proposal-logo" />
+            </div>
+            <div>
+              <h1 class="proposal-company-name">Kaal<span class="text-gold">Yatri</span></h1>
+              <p class="proposal-tagline">Sacred Pilgrimages, Royal Heritage Expeditions &amp; Timeless Journeys</p>
+              <small class="company-contacts">Mumbai, India • Helpline: +91 98765 43210 • info&#64;kaalyatri.com</small>
+            </div>
+          </div>
+          <div class="quote-ref-block">
+            <div class="ref-title">OFFICIAL TRAVEL QUOTATION</div>
+            <div class="ref-row"><span>Quotation Ref:</span> <strong>{{ selectedQuotation.quotationNo }}</strong></div>
+            <div class="ref-row"><span>Date of Issue:</span> <strong>{{ selectedQuotation.createdAt ? (selectedQuotation.createdAt | date:'mediumDate') : 'Today' }}</strong></div>
+            <div class="ref-row" *ngIf="selectedQuotation.validUntil"><span>Valid Until:</span> <strong>{{ selectedQuotation.validUntil }}</strong></div>
+          </div>
+        </div>
+
+        <div class="proposal-divider"></div>
+
+        <!-- Client & Tour Summary -->
+        <div class="proposal-meta-grid">
+          <div class="client-card">
+            <h3>PREPARED FOR:</h3>
+            <div class="client-name">{{ selectedQuotation.customerName }}</div>
+            <div class="client-contact">📞 {{ selectedQuotation.customerPhone }}</div>
+            <div class="client-contact" *ngIf="selectedQuotation.customerEmail">✉️ {{ selectedQuotation.customerEmail }}</div>
+            <div class="client-contact" *ngIf="selectedQuotation.customerCity">📍 {{ selectedQuotation.customerCity }}</div>
+          </div>
+          <div class="tour-spec-card">
+            <h3>TOUR OVERVIEW:</h3>
+            <div class="tour-name-highlight">{{ selectedQuotation.packageName }}</div>
+            <div class="spec-row"><span>Duration:</span> <strong>{{ selectedQuotation.durationDays }} Days / Nights</strong></div>
+            <div class="spec-row"><span>Group Size:</span> <strong>{{ selectedQuotation.paxCount }} Travelers (Pax)</strong></div>
+            <div class="spec-row" *ngIf="selectedQuotation.travelDate"><span>Target Date:</span> <strong>{{ selectedQuotation.travelDate }}</strong></div>
+            <div class="spec-row"><span>Accommodation:</span> <strong>{{ selectedQuotation.hotelCategory }}</strong></div>
+            <div class="spec-row"><span>Vehicle:</span> <strong>{{ selectedQuotation.transportType }}</strong></div>
+          </div>
+        </div>
+
+        <!-- Itemized Cost Table -->
+        <table class="proposal-cost-table">
+          <thead>
+            <tr>
+              <th>Description / Tour Service</th>
+              <th style="text-align: center;">Pax Count</th>
+              <th style="text-align: right;">Rate / Person (₹)</th>
+              <th style="text-align: right;">Total Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>{{ selectedQuotation.packageName }}</strong>
+                <div class="table-sub">Includes {{ selectedQuotation.hotelCategory }} stay, private {{ selectedQuotation.transportType }}, sightseeing &amp; VIP assistance.</div>
+              </td>
+              <td style="text-align: center;">{{ selectedQuotation.paxCount }}</td>
+              <td style="text-align: right;">₹{{ selectedQuotation.basePricePerPerson | number:'1.2-2' }}</td>
+              <td style="text-align: right;">₹{{ selectedQuotation.totalBaseAmount | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="selectedQuotation.discountAmount">
+              <td colspan="3" style="text-align: right;"><em>Special Promotional Discount</em></td>
+              <td style="text-align: right; color: #4ade80;">-₹{{ selectedQuotation.discountAmount | number:'1.2-2' }}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="text-align: right;">Applicable GST / Taxes ({{ selectedQuotation.taxPercent }}%)</td>
+              <td style="text-align: right;">₹{{ selectedQuotation.taxAmount | number:'1.2-2' }}</td>
+            </tr>
+            <tr class="grand-total-row">
+              <td colspan="3" style="text-align: right;"><strong>NET GRAND TOTAL (INR)</strong></td>
+              <td style="text-align: right;" class="grand-total-cell">
+                <strong>₹{{ selectedQuotation.grandTotal | number:'1.2-2' }}</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Inclusions & Exclusions Grid -->
+        <div class="proposal-policy-grid">
+          <div class="policy-box inclusions">
+            <h4>✓ Package Inclusions</h4>
+            <p style="white-space: pre-line;">{{ selectedQuotation.inclusions || 'Hotel accommodation with breakfast\nPrivate AC transfers\nVIP Temple darshan\nDedicated tour escort' }}</p>
+          </div>
+          <div class="policy-box exclusions">
+            <h4>✗ Package Exclusions</h4>
+            <p style="white-space: pre-line;">{{ selectedQuotation.exclusions || 'Airfare or Train tickets\nPersonal expenses, laundry, tips\nMeals outside itinerary\nCamera or entry fees' }}</p>
+          </div>
+        </div>
+
+        <!-- Terms and Authorized Seal -->
+        <div class="proposal-footer-grid">
+          <div class="terms-box">
+            <h4>Terms &amp; Payment Guidelines</h4>
+            <p style="white-space: pre-line;">{{ selectedQuotation.termsConditions || '50% advance to confirm booking.\nQuotation valid for 7 calendar days.\nStandard cancellation policies apply.' }}</p>
+          </div>
+          <div class="signatory-box">
+            <div class="seal-mark">KAALYATRI VERIFIED</div>
+            <div class="sign-line"></div>
+            <div class="sign-name">{{ selectedQuotation.createdBy || 'Authorized Travel Consultant' }}</div>
+            <small class="sign-role">KaalYatri Tourism Pvt. Ltd.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

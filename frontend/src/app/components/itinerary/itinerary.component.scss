@@ -1,0 +1,232 @@
+:host { display: block; }
+
+.day-jump {
+  padding-block: 10px;
+  background: var(--ink);
+  color: var(--on-dark-muted);
+}
+
+.day-jump-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  span { margin-right: 8px; font-size: 0.875rem; white-space: nowrap; }
+
+  button {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line-dark);
+    border-radius: 50%;
+    color: var(--on-dark);
+    font-family: var(--font-serif);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+
+    &:hover { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--ink); transform: translateY(-2px); }
+  }
+}
+
+.day {
+  padding-block: clamp(36px, 5vw, 72px);
+  background: var(--ivory);
+  scroll-margin-top: calc(var(--nav-height) + 48px);
+
+  &.alt { background: var(--white); }
+}
+
+.day-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 44px);
+  align-items: start;
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.day-number {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: clamp(3.4rem, 8vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+
+  small {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+}
+
+.day-text {
+  max-width: 820px;
+
+  h3 { margin-bottom: 10px; font-size: clamp(1.5rem, 3vw, 2.3rem); }
+}
+
+.description { margin-bottom: 0; font-size: 1.08rem; white-space: pre-line; }
+
+// Runs edge to edge across the page. The layout adapts to how many places the day covers.
+.spots {
+  display: grid;
+  gap: clamp(6px, 0.8vw, 12px);
+  padding-inline: clamp(6px, 0.8vw, 12px);
+
+  &[data-count='1'] {
+    grid-template-columns: 1fr;
+    .spot { aspect-ratio: 21 / 9; }
+  }
+
+  &[data-count='2'] {
+    grid-template-columns: repeat(2, 1fr);
+    .spot { aspect-ratio: 4 / 3; }
+  }
+
+  &[data-count='3'] {
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: repeat(2, clamp(210px, 22vw, 360px));
+    .lead { grid-row: span 2; }
+  }
+
+  // Rows stretch to fill the width, so any number of photos leaves no gaps.
+  &[data-count='many'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    .spot {
+      flex: 1 1 30%;
+      height: clamp(230px, 24vw, 400px);
+    }
+
+    .lead, .lead + .spot { flex-basis: 45%; }
+  }
+
+  @media (max-width: 760px) {
+    &[data-count] {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      grid-auto-rows: auto;
+
+      .spot, .lead, .lead + .spot {
+        grid-column: auto;
+        grid-row: auto;
+        height: auto;
+        aspect-ratio: 4 / 3;
+      }
+    }
+  }
+}
+
+.spot {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--sand);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease), clip-path 1.1s cubic-bezier(0.65, 0, 0.2, 1) var(--reveal-delay, 0ms);
+  }
+
+  // The photo wipes across as it scrolls into view.
+  &.reveal-wipe img { clip-path: inset(0 100% 0 0); }
+  &.reveal-wipe.visible img { clip-path: inset(0 0 0 0); }
+  &.reveal-wipe figcaption, &.reveal-wipe .credit, &.reveal-wipe::after { opacity: 0; transition: opacity 0.7s var(--ease) calc(var(--reveal-delay, 0ms) + 0.5s); }
+  &.reveal-wipe.visible figcaption, &.reveal-wipe.visible .credit, &.reveal-wipe.visible::after { opacity: 1; }
+
+  &:hover img { transform: scale(1.05); }
+
+  // Keeps caption text readable over bright photos.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(180deg, rgba(10, 8, 5, 0), rgba(10, 8, 5, 0.86));
+    pointer-events: none;
+  }
+}
+
+figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: clamp(14px, 2vw, 28px);
+  padding-bottom: clamp(26px, 2.6vw, 34px);
+  color: var(--white);
+
+  h4 {
+    margin: 0 0 4px;
+    color: var(--white);
+    font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+    line-height: 1.2;
+  }
+
+  p {
+    max-width: 60ch;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: clamp(0.9rem, 1.1vw, 1rem);
+    line-height: 1.45;
+  }
+}
+
+.credit {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  left: clamp(14px, 2vw, 28px);
+  z-index: 2;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.68rem;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover { color: var(--white); text-decoration: underline; }
+}
+
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+
+  > span { color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 4px 12px;
+    background: var(--sand);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.875rem;
+  }
+}

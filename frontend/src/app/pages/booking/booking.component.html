@@ -1,94 +1,151 @@
 <section class="page-head">
   <div class="container">
-    <span class="eyebrow">Book a Trip</span>
-    <h1>Book your <span class="text-gold">time journey.</span></h1>
-    <p>Pick your trip, the number of people, and the date. We will book your seat and email all the details within 24 hours.</p>
+    <span class="eyebrow">Booking request</span>
+    <h1>{{ receipt ? 'Request received' : 'Request your tour' }}</h1>
+    <p *ngIf="!receipt">Tell us your dates and who is travelling. There is no payment now, and our team will contact you with availability and the final price.</p>
   </div>
 </section>
 
-<section class="section">
+<section class="section booking-section">
   <div class="container">
-    <div *ngIf="loading" class="spinner"></div>
-
-    <div class="booking-grid" *ngIf="!loading">
-      <form class="booking-form card" [formGroup]="form" (ngSubmit)="submit()" appReveal>
-        <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
-        <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
-
-        <div class="form-group">
-          <label>Trip *</label>
-          <select class="form-control" formControlName="destinationId">
-            <option [ngValue]="null" disabled>— pick a trip —</option>
-            <option *ngFor="let d of destinations" [ngValue]="d.id">
-              {{ d.imageEmoji }} {{ d.name }} ({{ d.yearLabel }}) · {{ formatPrice(d.priceInr) }}
-            </option>
-          </select>
-          <div class="field-error" *ngIf="controlInvalid('destinationId')">Pick a destination.</div>
-          <div class="field-error" *ngIf="fieldErrors['destinationId']">{{ fieldErrors['destinationId'] }}</div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Full name *</label>
-            <input class="form-control" formControlName="fullName" placeholder="As per ID" />
-            <div class="field-error" *ngIf="controlInvalid('fullName')">Please enter your name.</div>
-            <div class="field-error" *ngIf="fieldErrors['fullName']">{{ fieldErrors['fullName'] }}</div>
-          </div>
-          <div class="form-group">
-            <label>Email *</label>
-            <input class="form-control" formControlName="email" type="email" placeholder="you@email.com" />
-            <div class="field-error" *ngIf="controlInvalid('email')">Valid email required.</div>
-            <div class="field-error" *ngIf="fieldErrors['email']">{{ fieldErrors['email'] }}</div>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Phone *</label>
-            <input class="form-control" formControlName="phone" placeholder="+91 98xxx xxxxx" />
-            <div class="field-error" *ngIf="controlInvalid('phone')">Valid phone required.</div>
-            <div class="field-error" *ngIf="fieldErrors['phone']">{{ fieldErrors['phone'] }}</div>
-          </div>
-          <div class="form-group">
-            <label>Travellers *</label>
-            <input class="form-control" formControlName="travelers" type="number" min="1" max="20" />
-            <div class="field-error" *ngIf="controlInvalid('travelers')">Between 1 and 20.</div>
-            <div class="field-error" *ngIf="fieldErrors['travelers']">{{ fieldErrors['travelers'] }}</div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Departure date *</label>
-          <input class="form-control" formControlName="travelDate" type="date" [min]="minDate" />
-          <div class="field-error" *ngIf="controlInvalid('travelDate')">Pick a future date.</div>
-          <div class="field-error" *ngIf="fieldErrors['travelDate']">{{ fieldErrors['travelDate'] }}</div>
-        </div>
-
-        <div class="form-group">
-          <label>Notes (optional)</label>
-          <textarea class="form-control" formControlName="notes" rows="4" placeholder="Any food choices, special needs, or languages you prefer..."></textarea>
-        </div>
-
-        <button class="btn btn-primary" type="submit" [disabled]="submitting">
-          {{ submitting ? 'Booking...' : 'Confirm Booking' }}
-        </button>
-      </form>
-
-      <aside class="summary card" appReveal>
-        <h3>Trip summary</h3>
-        <div *ngIf="selectedDestination() as d" class="summary-body">
-          <div class="big-emoji">{{ d.imageEmoji }}</div>
-          <div class="row"><span>Destination</span><b>{{ d.name }}</b></div>
-          <div class="row"><span>Era</span><b>{{ d.yearLabel }}</b></div>
-          <div class="row"><span>Duration</span><b>{{ d.durationDays }} days</b></div>
-          <div class="row"><span>Difficulty</span><b>{{ d.difficulty }}</b></div>
-          <div class="row"><span>Price / traveller</span><b>{{ formatPrice(d.priceInr) }}</b></div>
-          <div class="row"><span>Travellers</span><b>{{ form.value.travelers || 0 }}</b></div>
-          <div class="total"><span>Total price</span><b>{{ formatPrice(estimatedTotal()) }}</b></div>
-          <p class="note">Price includes insurance, clothes for the time period, a translator, and 24-hour help line.</p>
-        </div>
-        <p *ngIf="!selectedDestination()" class="note">Pick a trip above to see your summary.</p>
-      </aside>
+    <div class="receipt" *ngIf="receipt as r; else requestForm" role="status">
+      <div class="receipt-icon"><app-icon name="check" size="30" [stroke]="2.2"></app-icon></div>
+      <h2>Thank you, we have your request</h2>
+      <p class="reference">Your reference: <strong>{{ r.reference }}</strong></p>
+      <dl>
+        <div><dt>Tour</dt><dd>{{ r.destinationName }}</dd></div>
+        <div><dt>Date</dt><dd>{{ r.travelDate | date:'d MMMM yyyy' }}</dd></div>
+        <div><dt>Travellers</dt><dd>{{ r.travelers }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge badge-warning">Awaiting confirmation</span></dd></div>
+      </dl>
+      <p class="pending-note"><strong>This is not a confirmed booking yet.</strong> Our team will contact you to check availability and share the final price.</p>
+      <div class="receipt-actions">
+        <a class="btn btn-whatsapp" *ngIf="whatsappLink" [href]="whatsappLink" target="_blank" rel="noopener">
+          <app-icon name="whatsapp" size="19"></app-icon> Share on WhatsApp
+        </a>
+        <a class="btn btn-outline" routerLink="/tours">Browse more tours</a>
+      </div>
     </div>
+
+    <ng-template #requestForm>
+      <div class="spinner-wrap" *ngIf="loading"><div class="spinner" role="status" aria-label="Loading"></div></div>
+      <div class="alert alert-error" *ngIf="loadFailed" role="alert">We could not load our tours. Please refresh the page, or contact us directly.</div>
+
+      <div class="layout" *ngIf="!loading && !loadFailed">
+        <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="alert alert-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+          <div class="honeypot" aria-hidden="true"><label>Leave this empty <input tabindex="-1" autocomplete="off" formControlName="website" /></label></div>
+
+          <fieldset>
+            <legend>Your trip</legend>
+            <div class="field">
+              <span class="field-label" id="booking-tour-label">Tour</span>
+              <app-select triggerId="booking-tour" labelledBy="booking-tour-label" placeholder="Choose a tour" formControlName="destinationId" [options]="tourOptions" [invalid]="!!error('destinationId')"></app-select>
+              <div class="field-error" *ngIf="error('destinationId') as message">{{ message }}</div>
+            </div>
+
+            <div class="field" *ngIf="bookableDepartures.length">
+              <span class="field-label" id="booking-departure-label">Departure</span>
+              <app-select triggerId="booking-departure" labelledBy="booking-departure-label" formControlName="departureId" [options]="departureOptions"></app-select>
+            </div>
+
+            <div class="field" *ngIf="needsDate">
+              <label for="booking-date">Preferred travel date</label>
+              <input id="booking-date" class="input" type="date" formControlName="travelDate" [min]="minDate" [class.invalid]="dateError" />
+              <div class="field-error" *ngIf="dateError">{{ dateError }}</div>
+              <div class="field-hint" *ngIf="!dateError">Our team will confirm whether this date is available.</div>
+            </div>
+            <div class="field-error date-server-error" *ngIf="!needsDate && dateError">{{ dateError }}</div>
+
+            <div class="form-row">
+              <div class="field">
+                <span class="field-label">Adults</span>
+                <div class="stepper">
+                  <span>Age 12+</span>
+                  <div class="stepper-controls">
+                    <button type="button" (click)="changeCount('adults', -1)" [disabled]="form.value.adults <= 1" aria-label="Fewer adults">&minus;</button>
+                    <span class="stepper-value" aria-live="polite">{{ form.value.adults }}</span>
+                    <button type="button" (click)="changeCount('adults', 1)" [disabled]="travellers >= maxTravellers" aria-label="More adults">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">Children</span>
+                <div class="stepper">
+                  <span>Under 12</span>
+                  <div class="stepper-controls">
+                    <button type="button" (click)="changeCount('children', -1)" [disabled]="form.value.children <= 0" aria-label="Fewer children">&minus;</button>
+                    <span class="stepper-value" aria-live="polite">{{ form.value.children }}</span>
+                    <button type="button" (click)="changeCount('children', 1)" [disabled]="travellers >= maxTravellers" aria-label="More children">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="field-error" *ngIf="serverErrors['adults'] as message">{{ message }}</div>
+            <p class="field-hint" *ngIf="travellers >= maxTravellers">For groups larger than {{ maxTravellers }}, please <a routerLink="/contact">send us an enquiry</a>.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="field">
+              <label for="booking-name">Full name</label>
+              <input id="booking-name" class="input" formControlName="fullName" autocomplete="name" [class.invalid]="error('fullName')" />
+              <div class="field-error" *ngIf="error('fullName') as message">{{ message }}</div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="booking-email">Email</label>
+                <input id="booking-email" class="input" type="email" formControlName="email" autocomplete="email" [class.invalid]="error('email')" />
+                <div class="field-error" *ngIf="error('email') as message">{{ message }}</div>
+              </div>
+              <div class="field">
+                <label for="booking-phone">Phone</label>
+                <input id="booking-phone" class="input" type="tel" formControlName="phone" autocomplete="tel" placeholder="+91 98xxx xxxxx" [class.invalid]="error('phone')" />
+                <div class="field-error" *ngIf="error('phone') as message">{{ message }}</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="booking-notes">Anything we should know? <span class="optional">(optional)</span></label>
+              <textarea id="booking-notes" class="input" rows="4" formControlName="notes" placeholder="Hotel preferences, food needs, senior travellers..."></textarea>
+              <div class="field-error" *ngIf="error('notes') as message">{{ message }}</div>
+            </div>
+          </fieldset>
+
+          <button class="btn btn-gold btn-block submit" type="submit" [disabled]="submitting">
+            {{ submitting ? 'Sending your request...' : 'Send booking request' }}
+          </button>
+          <p class="fine-print">
+            This sends a request to our team. It is not a confirmed booking and does not reserve a seat. See our
+            <a routerLink="/policies/booking-terms">booking terms</a> and <a routerLink="/policies/privacy-policy">privacy policy</a>.
+          </p>
+        </form>
+
+        <aside class="summary" aria-label="Your selection">
+          <div class="spinner-wrap" *ngIf="tourLoading"><div class="spinner" role="status" aria-label="Loading"></div></div>
+
+          <ng-container *ngIf="tour as t">
+            <img [src]="t.imageUrl | mediaUrl:undefined:800" [alt]="t.name" width="800" height="500" />
+            <div class="summary-body">
+              <h2>{{ t.name | namePart }}</h2>
+              <p class="summary-sub" *ngIf="t.name | namePart:'sub' as sub">{{ sub }}</p>
+              <dl>
+                <div><dt>Duration</dt><dd>{{ t.durationDays | tripLength }}</dd></div>
+                <div><dt>Destination</dt><dd>{{ t.regionName || t.location }}</dd></div>
+                <div><dt>Price from</dt><dd>{{ pricePerPerson | inr }} {{ t.priceNote || 'per person' }}</dd></div>
+                <div><dt>Travellers</dt><dd>{{ travellers }}</dd></div>
+              </dl>
+              <p class="total"><span>Estimated total</span><strong>{{ estimate | inr }}</strong></p>
+              <p class="fine-print">An estimate only. Our team confirms the final price, which can vary by date and hotel. Children's rates are shared in your quote.</p>
+              <a class="link-arrow" [routerLink]="['/tours', t.slug]">View full itinerary <app-icon name="arrow-right" size="16"></app-icon></a>
+            </div>
+          </ng-container>
+
+          <div class="summary-empty" *ngIf="!tour && !tourLoading">
+            <app-icon name="pin" size="28"></app-icon>
+            <p>Choose a tour to see its summary and an estimated total.</p>
+          </div>
+        </aside>
+      </div>
+    </ng-template>
   </div>
 </section>

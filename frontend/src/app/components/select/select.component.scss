@@ -1,0 +1,109 @@
+:host { position: relative; display: block; min-width: 0; }
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+
+  &:hover:not([disabled]) { border-color: var(--muted); }
+  &:focus-visible, &.open { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176, 138, 46, 0.2); }
+  &.invalid { border-color: var(--danger); }
+  &[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+  &.bare {
+    min-height: 28px;
+    padding: 0;
+
+    @media (max-width: 560px) { min-height: 36px; }
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-weight: 500;
+    box-shadow: none;
+  }
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.placeholder { color: #807868; }
+}
+
+.chevron {
+  color: var(--muted);
+  transition: transform 0.25s var(--ease);
+
+  .open & { transform: rotate(180deg); }
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 80;
+  width: 100%;
+  min-width: 220px;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+  transform-origin: top center;
+  animation: list-in 0.18s var(--ease);
+
+  &.up {
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform-origin: bottom center;
+  }
+
+  &.up.bare { bottom: calc(100% + 34px); }
+}
+
+@keyframes list-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.97rem;
+  font-weight: 400;
+  line-height: 1.3;
+  cursor: pointer;
+
+  small { margin-left: auto; color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+  app-icon { margin-left: auto; color: var(--gold-text); }
+  small + app-icon { margin-left: 0; }
+
+  &.active { background: var(--sand); }
+  &.selected { font-weight: 600; }
+  &.disabled { color: #a49c8d; cursor: not-allowed; background: none; }
+}
+
+.option-label { min-width: 0; }

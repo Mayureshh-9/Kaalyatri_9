@@ -1,20 +1,100 @@
-<nav class="nav" [class.scrolled]="scrolled">
-  <div class="container nav-inner">
-    <a class="brand" routerLink="/" (click)="closeMenu()">
-      <img src="assets/Kaalyatri.jpeg" alt="KaalYatri — The Time Travellers" class="brand-logo" />
-      <span class="brand-name">Kaal<span class="brand-accent">Yatri</span></span>
-    </a>
-
-    <button class="hamburger" (click)="toggleMenu()" [class.open]="menuOpen" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
-    </button>
-
-    <ul class="nav-links" [class.open]="menuOpen">
-      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">Home</a></li>
-      <li><a routerLink="/destinations" routerLinkActive="active" (click)="closeMenu()">Destinations</a></li>
-      <li><a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a></li>
-      <li><a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a></li>
-      <li><a class="nav-cta" routerLink="/book" (click)="closeMenu()">Book a Trip →</a></li>
-    </ul>
+<ng-container *ngIf="site$ | async as site">
+  <div class="announcement" *ngIf="site.settings.header.showAnnouncement && site.settings.header.announcement">
+    <div class="container">{{ site.settings.header.announcement }}</div>
   </div>
-</nav>
+
+  <header class="nav" [class.overlay]="overlay" [class.transparent]="transparent" [class.scrolled]="scrolled">
+    <div class="container bar">
+      <a class="brand" routerLink="/" (click)="closeAll()">
+        <img [src]="site.settings.header.logoUrl | mediaUrl:'assets/logo-mark.jpg':160" alt="" width="52" height="52" (error)="onLogoError($event)" />
+        <span class="brand-text">
+          <strong>{{ site.settings.header.brandPrefix || 'Kaal' }}{{ site.settings.header.brandAccent || 'yatri' }}</strong>
+          <small>Tours &amp; Travels</small>
+        </span>
+      </a>
+
+      <nav class="links" aria-label="Main" [class.dismissed]="menusDismissed" (mouseleave)="menusDismissed = false">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+
+        <div class="has-menu" [class.open]="openMenu === 'destinations'">
+          <button type="button" [attr.aria-expanded]="openMenu === 'destinations'" (click)="toggleMenu('destinations', $event)">
+            Destinations <app-icon name="chevron-down" size="15"></app-icon>
+          </button>
+          <div class="menu menu-wide">
+            <p class="menu-title">Browse by destination</p>
+            <div class="menu-columns">
+              <a *ngFor="let region of site.regions" [routerLink]="['/destinations', region.slug]" (click)="closeAll()">
+                <span>{{ region.name }}</span><small>{{ region.packageCount }}</small>
+              </a>
+            </div>
+            <a class="menu-all" routerLink="/destinations" (click)="closeAll()">All destinations <app-icon name="arrow-right" size="15"></app-icon></a>
+          </div>
+        </div>
+
+        <div class="has-menu" [class.open]="openMenu === 'tours'">
+          <button type="button" [attr.aria-expanded]="openMenu === 'tours'" (click)="toggleMenu('tours', $event)">
+            Tours <app-icon name="chevron-down" size="15"></app-icon>
+          </button>
+          <div class="menu">
+            <p class="menu-title">Browse by trip type</p>
+            <ng-container *ngFor="let category of site.categories">
+              <a *ngIf="category.slug !== 'all' && category.count" routerLink="/tours" [queryParams]="{ category: category.slug }" (click)="closeAll()">
+                <span>{{ category.name }}</span><small>{{ category.count }}</small>
+              </a>
+            </ng-container>
+            <a class="menu-all" routerLink="/tours" (click)="closeAll()">All tours <app-icon name="arrow-right" size="15"></app-icon></a>
+          </div>
+        </div>
+
+        <a routerLink="/about" routerLinkActive="active">About</a>
+        <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      </nav>
+
+      <div class="actions">
+        <a class="phone" *ngIf="site.settings.contact.phonePrimary" [href]="telLink(site.settings.contact.phonePrimary)">
+          <app-icon name="phone" size="16"></app-icon>{{ site.settings.contact.phonePrimary }}
+        </a>
+        <a class="btn btn-sm btn-gold cta" [routerLink]="site.settings.header.ctaLink || '/book'">Book a Trip</a>
+        <button type="button" class="burger" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen" aria-controls="mobile-menu" [attr.aria-label]="drawerOpen ? 'Close menu' : 'Open menu'">
+          <app-icon [name]="drawerOpen ? 'x' : 'menu'" size="26"></app-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-menu" class="drawer" [class.open]="drawerOpen" [attr.aria-hidden]="!drawerOpen" [attr.inert]="drawerOpen ? null : ''">
+    <a routerLink="/" (click)="closeAll()">Home</a>
+
+    <details>
+      <summary>Destinations <app-icon name="chevron-down" size="20"></app-icon></summary>
+      <div class="drawer-sub">
+        <a *ngFor="let region of site.regions" [routerLink]="['/destinations', region.slug]" (click)="closeAll()">{{ region.name }}</a>
+        <a class="drawer-all" routerLink="/destinations" (click)="closeAll()">All destinations</a>
+      </div>
+    </details>
+
+    <details>
+      <summary>Tours <app-icon name="chevron-down" size="20"></app-icon></summary>
+      <div class="drawer-sub">
+        <ng-container *ngFor="let category of site.categories">
+          <a *ngIf="category.slug !== 'all' && category.count" routerLink="/tours" [queryParams]="{ category: category.slug }" (click)="closeAll()">{{ category.name }}</a>
+        </ng-container>
+        <a class="drawer-all" routerLink="/tours" (click)="closeAll()">All tours</a>
+      </div>
+    </details>
+
+    <a routerLink="/about" (click)="closeAll()">About</a>
+    <a routerLink="/contact" (click)="closeAll()">Contact</a>
+
+    <div class="drawer-actions">
+      <a class="btn btn-gold btn-block" [routerLink]="site.settings.header.ctaLink || '/book'" (click)="closeAll()">Book a Trip</a>
+      <a class="btn btn-outline btn-block" routerLink="/contact" (click)="closeAll()">Send an enquiry</a>
+      <a *ngIf="site.settings.contact.phonePrimary" class="drawer-phone" [href]="telLink(site.settings.contact.phonePrimary)">
+        <app-icon name="phone" size="17"></app-icon>{{ site.settings.contact.phonePrimary }}
+      </a>
+      <a *ngIf="site.settings.contact.supportEmail" class="drawer-phone" [href]="'mailto:' + site.settings.contact.supportEmail">
+        <app-icon name="mail" size="17"></app-icon>{{ site.settings.contact.supportEmail }}
+      </a>
+    </div>
+  </div>
+</ng-container>

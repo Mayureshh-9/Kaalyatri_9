@@ -1,0 +1,233 @@
+<div class="spinner-wrap loading" *ngIf="loading"><div class="spinner" role="status" aria-label="Loading"></div></div>
+
+<section class="section not-found" *ngIf="notFound">
+  <div class="container empty-state">
+    <h1>We could not find that tour</h1>
+    <p>It may no longer be available. Have a look at the tours we are running now.</p>
+    <a class="btn btn-ink" routerLink="/tours">All tours</a>
+  </div>
+</section>
+
+<ng-container *ngIf="tour as t">
+  <section class="tour-hero">
+    <img
+      [src]="t.imageUrl | mediaUrl:undefined:1600"
+      [srcset]="t.imageUrl | mediaSrcset:[800, 1200, 1920]"
+      sizes="100vw"
+      alt=""
+      fetchpriority="high" />
+    <a class="hero-credit" *ngIf="t.imageCredit" [href]="t.imageSourceUrl" target="_blank" rel="noopener nofollow">{{ t.imageCredit }}</a>
+    <div class="container tour-hero-text">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/tours">Tours</a></li>
+          <li *ngIf="t.regionSlug"><a [routerLink]="['/destinations', t.regionSlug]">{{ t.regionName }}</a></li>
+          <li aria-current="page">{{ t.name | namePart }}</li>
+        </ol>
+      </nav>
+      <h1>{{ t.name | namePart }}</h1>
+      <p class="subtitle" *ngIf="t.name | namePart:'sub' as sub">{{ sub }}</p>
+      <ul class="hero-facts">
+        <li><app-icon name="clock" size="18"></app-icon>{{ t.durationDays | tripLength }}</li>
+        <li><app-icon name="pin" size="18"></app-icon>{{ t.regionName || t.location }}</li>
+        <li *ngIf="t.difficulty"><app-icon name="mountain" size="18"></app-icon>Level: {{ t.difficulty }}</li>
+        <li *ngIf="t.reviewCount && t.reviewAverage"><app-icon name="star" size="18"></app-icon>{{ t.reviewAverage }} from {{ t.reviewCount }} {{ t.reviewCount === 1 ? 'review' : 'reviews' }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <nav class="subnav" aria-label="On this page">
+    <div class="container subnav-inner">
+      <button type="button" (click)="scrollTo('overview')">Overview</button>
+      <button type="button" (click)="scrollTo('included')">What's included</button>
+      <button type="button" (click)="scrollTo('dates')">Dates</button>
+      <button type="button" *ngIf="t.itineraries.length" (click)="scrollTo('itinerary')">Itinerary</button>
+      <button type="button" *ngIf="t.gallery.length" (click)="scrollTo('gallery')">Gallery</button>
+      <button type="button" (click)="scrollTo('reviews')">Reviews</button>
+      <a class="subnav-cta" *ngIf="!isSoldOut" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">
+        <span>{{ pricePerPerson | inr }}</span> Request this tour <app-icon name="arrow-right" size="15"></app-icon>
+      </a>
+    </div>
+  </nav>
+
+  <div class="container layout">
+    <div class="main">
+      <section id="overview" class="block">
+        <h2>Overview</h2>
+        <p class="description">{{ t.description }}</p>
+        <ng-container *ngIf="t.highlights.length">
+          <h3>Highlights</h3>
+          <ul class="highlights">
+            <li *ngFor="let highlight of t.highlights"><app-icon name="check" size="18"></app-icon>{{ highlight }}</li>
+          </ul>
+        </ng-container>
+      </section>
+
+      <section id="included" class="block">
+        <h2>What's included</h2>
+        <div class="inclusions">
+          <div *ngIf="t.inclusions.length">
+            <h3>Included</h3>
+            <ul class="tick-list">
+              <li *ngFor="let item of t.inclusions"><app-icon name="check" size="18"></app-icon>{{ item }}</li>
+            </ul>
+          </div>
+          <div *ngIf="t.exclusions.length">
+            <h3>Not included</h3>
+            <ul class="tick-list cross">
+              <li *ngFor="let item of t.exclusions"><app-icon name="x" size="18"></app-icon>{{ item }}</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note" *ngIf="!t.inclusions.length && !t.exclusions.length">Ask our team for the full list of inclusions for this tour.</p>
+      </section>
+
+      <section id="dates" class="block">
+        <h2>Dates and availability</h2>
+        <div class="table-scroll" *ngIf="t.departures.length; else flexibleDates">
+          <table class="dates-table">
+            <thead>
+              <tr><th scope="col">Departs</th><th scope="col">Returns</th><th scope="col">Price per person</th><th scope="col">Availability</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let departure of t.departures">
+                <td>{{ departure.startDate | date:'d MMM yyyy' }}</td>
+                <td>{{ departure.endDate | date:'d MMM yyyy' }}</td>
+                <td>{{ (departure.priceInr ?? t.priceInr) | inr }}</td>
+                <td>
+                  <span class="badge badge-danger" *ngIf="!departure.isBookable">Full</span>
+                  <span class="badge badge-warning" *ngIf="departure.isBookable && departure.seatsLeft !== null && departure.seatsLeft !== undefined && departure.seatsLeft <= 5">{{ departure.seatsLeft }} seats left</span>
+                  <span class="badge badge-success" *ngIf="departure.isBookable && (departure.seatsLeft === null || departure.seatsLeft === undefined || departure.seatsLeft > 5)">Available</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #flexibleDates>
+          <p>This tour does not have fixed departures. Tell us your preferred date, and our team will check availability and get back to you.</p>
+        </ng-template>
+      </section>
+
+    </div>
+
+    <aside class="booking-panel" aria-label="Plan this tour">
+      <div class="panel">
+        <span class="badge badge-danger" *ngIf="isSoldOut">Sold out</span>
+        <span class="badge badge-warning" *ngIf="t.availability === 'on_request'">Available on request</span>
+        <p class="panel-price">
+          <small>From</small>
+          <strong>{{ pricePerPerson | inr }}</strong>
+          <small>{{ t.priceNote || 'per person' }}</small>
+        </p>
+
+        <ng-container *ngIf="!isSoldOut">
+          <div class="field" *ngIf="bookableDepartures.length; else dateField">
+            <span class="field-label" id="panel-departure-label">Departure</span>
+            <app-select triggerId="panel-departure" labelledBy="panel-departure-label" [options]="departureOptions" [(ngModel)]="departureId"></app-select>
+          </div>
+          <ng-template #dateField>
+            <div class="field">
+              <label for="panel-date">Preferred date</label>
+              <input id="panel-date" class="input" type="date" [min]="minDate" [(ngModel)]="preferredDate" />
+            </div>
+          </ng-template>
+          <div class="field" *ngIf="departureId === 'other'">
+            <label for="panel-other-date">Preferred date</label>
+            <input id="panel-other-date" class="input" type="date" [min]="minDate" [(ngModel)]="preferredDate" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Travellers</span>
+            <div class="stepper">
+              <span>Adults</span>
+              <div class="stepper-controls">
+                <button type="button" (click)="changeAdults(-1)" [disabled]="adults <= 1" aria-label="Fewer adults">&minus;</button>
+                <span class="stepper-value" aria-live="polite">{{ adults }}</span>
+                <button type="button" (click)="changeAdults(1)" [disabled]="travellers >= maxTravellers" aria-label="More adults">+</button>
+              </div>
+            </div>
+            <div class="stepper second">
+              <span>Children</span>
+              <div class="stepper-controls">
+                <button type="button" (click)="changeChildren(-1)" [disabled]="children <= 0" aria-label="Fewer children">&minus;</button>
+                <span class="stepper-value" aria-live="polite">{{ children }}</span>
+                <button type="button" (click)="changeChildren(1)" [disabled]="travellers >= maxTravellers" aria-label="More children">+</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="estimate">
+            <span>Estimate for {{ travellers }} {{ travellers === 1 ? 'traveller' : 'travellers' }}</span>
+            <strong>{{ estimate | inr }}</strong>
+          </p>
+          <p class="note">Our team confirms the final price, which can vary by date and hotel. Children's rates are shared in your quote.</p>
+
+          <a class="btn btn-gold btn-block" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">Request this tour</a>
+        </ng-container>
+
+        <p class="note" *ngIf="isSoldOut">This tour is full at the moment. Ask us about the next available dates or similar tours.</p>
+
+        <button type="button" class="btn btn-outline btn-block ask" (click)="scrollTo('enquire')">Ask a question</button>
+        <a class="btn btn-whatsapp btn-block ask" *ngIf="whatsappLink" [href]="whatsappLink" target="_blank" rel="noopener">
+          <app-icon name="whatsapp" size="19"></app-icon> Chat on WhatsApp
+        </a>
+        <p class="note no-payment">No payment is needed to send a request.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section id="itinerary" class="itinerary-section" *ngIf="t.itineraries.length">
+    <div class="container itinerary-head" appReveal>
+      <div>
+        <span class="eyebrow">Your journey</span>
+        <h2>Day-by-day itinerary</h2>
+      </div>
+      <ng-container *ngFor="let doc of t.documents">
+        <a class="link-arrow" *ngIf="doc.documentType === 'Itinerary PDF'" [href]="documentUrl(doc.fileUrl)" target="_blank" rel="noopener" download>
+          <app-icon name="download" size="17"></app-icon> Download PDF
+        </a>
+      </ng-container>
+    </div>
+    <app-itinerary [days]="t.itineraries"></app-itinerary>
+  </section>
+
+  <div class="container after-itinerary">
+      <section id="gallery" class="block" *ngIf="t.gallery.length">
+        <h2>Gallery</h2>
+        <app-gallery [photos]="t.gallery"></app-gallery>
+      </section>
+
+      <section id="reviews" class="block">
+        <h2>Traveller reviews</h2>
+        <app-tour-reviews [tourId]="t.id" [reviews]="t.reviews"></app-tour-reviews>
+      </section>
+
+      <section id="enquire" class="block">
+        <h2>Have a question about this tour?</h2>
+        <div class="enquiry-card">
+          <app-enquiry-form [destinationId]="t.id" [subject]="'Enquiry: ' + t.name"></app-enquiry-form>
+        </div>
+      </section>
+  </div>
+
+  <section class="section section-sand" *ngIf="t.related.length">
+    <div class="container">
+      <div class="section-head"><h2>You may also like</h2></div>
+      <div class="card-grid">
+        <app-tour-card *ngFor="let related of t.related" [tour]="related"></app-tour-card>
+      </div>
+    </div>
+  </section>
+
+  <div class="mobile-bar">
+    <div>
+      <small>From</small>
+      <strong>{{ t.priceInr | inr }}</strong>
+    </div>
+    <a class="btn btn-gold" *ngIf="!isSoldOut; else soldOutBar" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">Request this tour</a>
+    <ng-template #soldOutBar>
+      <button type="button" class="btn btn-ink" (click)="scrollTo('enquire')">Ask us</button>
+    </ng-template>
+  </div>
+</ng-container>

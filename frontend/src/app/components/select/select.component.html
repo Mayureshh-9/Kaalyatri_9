@@ -1,0 +1,38 @@
+<button
+  type="button"
+  class="trigger"
+  [id]="triggerId"
+  [class.bare]="variant === 'bare'"
+  [class.invalid]="invalid"
+  [class.open]="open"
+  [disabled]="disabled"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open"
+  [attr.aria-controls]="listId"
+  [attr.aria-labelledby]="labelledBy ? labelledBy + ' ' + (triggerId || '') : null"
+  [attr.aria-activedescendant]="open && activeIndex >= 0 ? listId + '-' + activeIndex : null"
+  (click)="toggle()"
+  (keydown)="onKeydown($event)">
+  <span class="value" [class.placeholder]="!selected">{{ selected?.label || placeholder }}</span>
+  <app-icon name="chevron-down" size="17" class="chevron"></app-icon>
+</button>
+
+<ul class="list" *ngIf="open" [id]="listId" role="listbox" [class.up]="openUp" [class.bare]="variant === 'bare'">
+  <li
+    *ngFor="let option of options; let i = index"
+    class="option"
+    role="option"
+    [id]="listId + '-' + i"
+    [class.active]="i === activeIndex"
+    [class.selected]="option.value === value"
+    [class.disabled]="option.disabled"
+    [attr.aria-selected]="option.value === value"
+    [attr.aria-disabled]="option.disabled || null"
+    (mouseenter)="activeIndex = i"
+    (click)="choose(option)">
+    <span class="option-label">{{ option.label }}</span>
+    <small *ngIf="option.hint">{{ option.hint }}</small>
+    <app-icon *ngIf="option.value === value" name="check" size="16"></app-icon>
+  </li>
+</ul>

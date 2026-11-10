@@ -2,27 +2,37 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { HomeComponent } from './pages/home/home.component';
-import { DestinationsComponent } from './pages/destinations/destinations.component';
-import { DestinationDetailComponent } from './pages/destination-detail/destination-detail.component';
+import { RegionsComponent } from './pages/regions/regions.component';
+import { RegionDetailComponent } from './pages/region-detail/region-detail.component';
+import { ToursComponent } from './pages/tours/tours.component';
+import { TourDetailComponent } from './pages/tour-detail/tour-detail.component';
+import { BookingComponent } from './pages/booking/booking.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ContactComponent } from './pages/contact/contact.component';
-import { BookingComponent } from './pages/booking/booking.component';
+import { PolicyComponent } from './pages/policy/policy.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 
 const routes: Routes = [
-  { path: '', component: HomeComponent, data: { title: 'Home' } },
-  { path: 'destinations', component: DestinationsComponent, data: { title: 'Destinations' } },
-  { path: 'destinations/:id', component: DestinationDetailComponent, data: { title: 'Destination' } },
-  { path: 'about', component: AboutComponent, data: { title: 'About' } },
-  { path: 'contact', component: ContactComponent, data: { title: 'Contact' } },
-  { path: 'book', component: BookingComponent, data: { title: 'Book' } },
-  { path: 'book/:id', component: BookingComponent, data: { title: 'Book' } },
-  { path: '**', redirectTo: '' },
+  { path: '', component: HomeComponent, data: { overlayHeader: true } },
+  { path: 'destinations', component: RegionsComponent },
+  // Also handles old numeric package links such as /destinations/5 by redirecting to the tour page.
+  { path: 'destinations/:slug', component: RegionDetailComponent, data: { overlayHeader: true } },
+  { path: 'tours', component: ToursComponent },
+  { path: 'tours/:slug', component: TourDetailComponent, data: { overlayHeader: true } },
+  { path: 'book', component: BookingComponent },
+  { path: 'book/:slug', component: BookingComponent },
+  { path: 'about', component: AboutComponent },
+  { path: 'contact', component: ContactComponent },
+  { path: 'policies/:slug', component: PolicyComponent },
+  { path: 'admin', loadChildren: () => import('./pages/admin/admin.module').then((m) => m.AdminModule) },
+  { path: '**', component: NotFoundComponent },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, {
     scrollPositionRestoration: 'enabled',
     anchorScrolling: 'enabled',
+    scrollOffset: [0, 90],
   })],
   exports: [RouterModule],
 })

@@ -20,3 +20,8 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated or environment-specific
+backend/uploads/
+backend/.media_cache/
+frontend/out-tsc/
