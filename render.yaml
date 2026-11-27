@@ -1,0 +1,51 @@
+# Render Blueprint: one web service runs the whole site (Angular pages + Flask API).
+# Database: Neon Postgres. Admin uploads: Cloudflare R2. See docs/DEPLOY_RENDER.md.
+services:
+  - type: web
+    name: kaalyatri
+    runtime: docker
+    plan: free            # Change to "starter" ($7/month) so the site never sleeps.
+    region: singapore     # Closest Render region to India. Create the Neon database in Singapore too.
+    branch: Main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "120"
+      - key: TRUSTED_PROXIES
+        value: "1"
+      - key: RATE_LIMITS_ENABLED
+        value: "1"
+      - key: MAX_UPLOAD_MB
+        value: "15"
+      # The values below are secrets or depend on your domain. Render asks for them when the Blueprint is created.
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false

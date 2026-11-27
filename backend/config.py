@@ -78,6 +78,13 @@ class Config:
     RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
     PAYMENTS_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
 
+    # Cloudflare R2 bucket for admin uploads, for hosts whose disk is wiped on restart. See storage.py.
+    R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID", "").strip()
+    R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+    R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+    R2_BUCKET = os.environ.get("R2_BUCKET", "").strip()
+    R2_ENABLED = bool(R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_BUCKET)
+
     # How many reverse proxies (nginx, a load balancer) sit in front of this app.
     TRUSTED_PROXIES = int(os.environ.get("TRUSTED_PROXIES", "0"))
 

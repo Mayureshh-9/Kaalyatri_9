@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+import mimetypes
 import os
 import re
 
@@ -44,6 +45,7 @@ from models import (
     USER_ROLES,
 )
 import payment_service
+import storage
 from payment_service import PaymentError
 from security import admin_required, enforce_admin_policy, get_current_user_from_request
 from site_content import SETTING_KEYS, get_all_settings, get_setting, normalise_setting
@@ -831,17 +833,37 @@ def register_routes(app: Flask):
         base_dir = os.path.join(Config.UPLOAD_ROOT, *subfolder.split("/"))
         os.makedirs(base_dir, exist_ok=True)
 
+        def name_taken(filename):
+            # Checks every place /assets is served from, so an upload never hides a shipped image.
+            # R2 is checked too, because the local disk may have been wiped since earlier uploads.
+            key = f"{subfolder}/{filename}"
+            if any(os.path.exists(os.path.join(root, *key.split("/"))) for root in Config.ASSET_ROOTS):
+                return True
+            return storage.exists(key)
+
         raw_name = secure_filename(f.filename) or f"upload.{ext}"
         name_root, name_ext = os.path.splitext(raw_name)
         save_filename = raw_name
         idx = 1
-        while os.path.exists(os.path.join(base_dir, save_filename)):
-            save_filename = f"{name_root}_{idx}{name_ext}"
-            idx += 1
+        try:
+            while name_taken(save_filename):
+                save_filename = f"{name_root}_{idx}{name_ext}"
+                idx += 1
+        except Exception:
+            app.logger.exception("Could not check upload storage")
+            return jsonify({"status": 0, "message": "File storage is unavailable. Please try again shortly."}), 503
 
         full_path = os.path.join(base_dir, save_filename)
         f.save(full_path)
         size_kb = max(1, os.path.getsize(full_path) // 1024)
+
+        if storage.enabled():
+            try:
+                storage.upload(full_path, f"{subfolder}/{save_filename}", mimetypes.guess_type(save_filename)[0] or "")
+            except Exception:
+                app.logger.exception("Could not copy upload %s to R2", save_filename)
+                os.remove(full_path)
+                return jsonify({"status": 0, "message": "Could not store the file. Please try again shortly."}), 503
 
         return jsonify({
             "status": 1,

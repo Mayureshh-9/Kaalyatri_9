@@ -9,6 +9,7 @@ from flask import Blueprint, Response, abort, current_app, jsonify, request, sen
 from PIL import Image, ImageOps
 from werkzeug.security import safe_join
 
+import storage
 from catalog import find_package
 from config import Config
 from models import Destination, TravelRegion
@@ -30,6 +31,11 @@ def _locate_asset(path):
         candidate = safe_join(root, path)
         if candidate and os.path.isfile(candidate):
             return root, candidate
+    # On hosts with a temporary disk, uploads live in R2. Fetch once, then serve from disk.
+    if storage.enabled():
+        target = safe_join(Config.UPLOAD_ROOT, path)
+        if target and storage.fetch(path, target):
+            return Config.UPLOAD_ROOT, target
     return None, None
 
 

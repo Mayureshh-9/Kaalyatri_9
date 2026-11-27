@@ -1,0 +1,17 @@
+# Keep secrets, local data and build output out of the image.
+**/.env
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/.angular
+**/dist
+backend/uploads
+backend/.media_cache
+backend/tests
+**/*.dump
+**/*.log
+.git
+.vscode
+.idea

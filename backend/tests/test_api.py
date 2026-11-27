@@ -221,6 +221,110 @@ class UploadTests(ApiTestCase):
         os.remove(os.path.join(Config.UPLOAD_ROOT, *url.split("/")[1:]))
 
 
+class _FakeR2:
+    """In-memory stand-in for the R2 bucket, with the boto3 calls storage.py uses."""
+
+    def __init__(self):
+        self.objects = {}
+        self.fail_uploads = False
+
+    def upload_file(self, path, bucket, key, ExtraArgs=None):
+        if self.fail_uploads:
+            raise RuntimeError("R2 unavailable")
+        with open(path, "rb") as handle:
+            self.objects[key] = handle.read()
+
+    def head_object(self, Bucket, Key):
+        if Key not in self.objects:
+            self._missing()
+        return {}
+
+    def download_file(self, bucket, key, path):
+        if key not in self.objects:
+            self._missing()
+        with open(path, "wb") as handle:
+            handle.write(self.objects[key])
+
+    @staticmethod
+    def _missing():
+        from botocore.exceptions import ClientError
+        raise ClientError({"Error": {"Code": "404"}}, "HeadObject")
+
+
+class R2UploadTests(UploadTests):
+    """Uploads survive a wiped disk when R2 is configured, as on Render's free plan."""
+
+    def setUp(self):
+        super().setUp()
+        import storage
+        from config import Config
+        self.storage, self.config = storage, Config
+        self.fake = _FakeR2()
+        self._saved = (Config.R2_ENABLED, storage._client)
+        Config.R2_ENABLED = True
+        storage._client = self.fake
+        storage._misses.clear()
+        self.local_files = []
+
+    def tearDown(self):
+        self.config.R2_ENABLED, self.storage._client = self._saved
+        for path in self.local_files:
+            if os.path.exists(path):
+                os.remove(path)
+
+    def jpeg(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (400, 200), "blue").save(buffer, "JPEG")
+        return buffer.getvalue()
+
+    def local_path(self, url):
+        path = os.path.join(self.config.UPLOAD_ROOT, *url.split("/")[1:])
+        self.local_files.append(path)
+        return path
+
+    def test_upload_is_copied_to_r2_and_served_after_disk_wipe(self):
+        res = self.upload(self.jpeg(), f"r2-{self.run_id}.jpg")
+        self.assertEqual(res.status_code, 201, res.get_data(as_text=True))
+        url = res.get_json()["url"]
+        key = url.removeprefix("assets/")
+        self.assertIn(key, self.fake.objects)
+
+        os.remove(self.local_path(url))  # The host restarted and the disk is empty again.
+        served = self.client.get(f"/{url}")
+        self.assertEqual(served.status_code, 200)
+        self.assertEqual(served.data, self.fake.objects[key])
+        self.assertEqual(self.client.get(f"/media/{url}?w=320").status_code, 200)
+
+    def test_name_already_in_r2_is_not_overwritten(self):
+        name = f"r2-dup-{self.run_id}.jpg"
+        first = self.upload(self.jpeg(), name).get_json()["url"]
+        os.remove(self.local_path(first))
+        second = self.upload(self.jpeg(), name).get_json()["url"]
+        self.local_path(second)
+        self.assertNotEqual(first, second)
+        self.assertTrue(second.endswith(f"r2-dup-{self.run_id}_1.jpg"))
+
+    def test_r2_failure_reports_error_and_keeps_no_local_copy(self):
+        self.fake.fail_uploads = True
+        res = self.upload(self.jpeg(), f"r2-fail-{self.run_id}.jpg")
+        self.assertEqual(res.status_code, 503)
+        path = os.path.join(self.config.UPLOAD_ROOT, "images", "gallery", f"r2-fail-{self.run_id}.jpg")
+        self.assertFalse(os.path.exists(path))
+
+    def test_missing_file_is_404_and_not_looked_up_again(self):
+        calls = []
+        original = self.fake.download_file
+        self.fake.download_file = lambda *args: (calls.append(args), original(*args))
+        for _ in range(3):
+            self.assertEqual(self.client.get(f"/assets/images/gallery/none-{self.run_id}.jpg").status_code, 404)
+        self.assertEqual(len(calls), 1)
+
+    def test_paths_outside_upload_folders_never_reach_r2(self):
+        self.fake.download_file = lambda *args: self.fail("R2 was queried")
+        self.assertEqual(self.client.get("/assets/secret/../../app.py").status_code, 404)
+        self.assertEqual(self.client.get(f"/assets/other/none-{self.run_id}.jpg").status_code, 404)
+
+
 class BookingTests(ApiTestCase):
     def test_request_is_saved_as_pending_and_never_confirmed(self):
         res = self.client.post("/api/bookings", json=self.booking_payload())
