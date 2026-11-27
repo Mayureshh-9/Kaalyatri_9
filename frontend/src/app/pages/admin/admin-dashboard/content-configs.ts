@@ -108,7 +108,20 @@ export const BOOKINGS_CONFIG: CrudConfig = {
   searchable: true,
   canCreate: false,
   canDelete: false,
-  filters: [{ param: 'status', label: 'Status', options: BOOKING_STATUS_OPTIONS.map((option) => ({ value: option.value, label: option.label })) }],
+  filters: [
+    { param: 'status', label: 'Status', options: BOOKING_STATUS_OPTIONS.map((option) => ({ value: option.value, label: option.label })) },
+    {
+      param: 'paymentStatus',
+      label: 'Payment',
+      options: [
+        { value: 'unpaid', label: 'Unpaid' },
+        { value: 'pending', label: 'Payment in progress' },
+        { value: 'paid', label: 'Paid' },
+        { value: 'failed', label: 'Failed' },
+        { value: 'refunded', label: 'Refunded' },
+      ],
+    },
+  ],
   columns: [
     { key: 'reference', label: 'Reference' },
     { key: 'createdAt', label: 'Received', kind: 'date' },
@@ -121,6 +134,9 @@ export const BOOKINGS_CONFIG: CrudConfig = {
     { key: 'notes', label: 'Customer notes' },
     { key: 'adminNotes', label: 'Internal notes' },
     { key: 'status', label: 'Status', kind: 'status' },
+    { key: 'paymentStatus', label: 'Payment', kind: 'status' },
+    { key: 'totalAmount', label: 'Total', kind: 'money' },
+    { key: 'amountPaid', label: 'Paid so far', kind: 'money' },
   ],
   fields: [
     { key: 'status', label: 'Status', type: 'select', full: true, options: BOOKING_STATUS_OPTIONS, hint: 'Choose Confirmed only after you have agreed the booking with the customer.' },

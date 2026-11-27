@@ -1,0 +1,90 @@
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Your booking</span>
+    <h1>{{ booking ? headline : 'Booking status' }}</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Asked for the email the booking was made with -->
+    <form class="status-card" *ngIf="!email" (ngSubmit)="submitEmail()" novalidate>
+      <p>Enter the reference and email address you booked with to see your booking.</p>
+      <p class="reference">Reference: <strong>{{ reference || '-' }}</strong></p>
+      <div class="alert alert-error" *ngIf="notFound" role="alert">We could not find a booking with that reference and email.</div>
+      <label class="field-label" for="status-email">Email address</label>
+      <input id="status-email" class="input" type="email" name="email" autocomplete="email" required [(ngModel)]="emailInput" />
+      <button class="btn btn-gold btn-block" type="submit">Show my booking</button>
+    </form>
+
+    <div class="spinner-wrap" *ngIf="loading && !booking"><div class="spinner" role="status" aria-label="Loading"></div></div>
+    <div class="alert alert-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+
+    <ng-container *ngIf="booking as b">
+      <div class="status-card" [ngClass]="'state-' + state" role="status" aria-live="polite">
+
+        <div class="status-icon" aria-hidden="true">
+          <span *ngIf="state === 'paid'">&#10003;</span>
+          <span *ngIf="state === 'confirming'" class="spinner-inline"></span>
+          <span *ngIf="state === 'failed' || state === 'cancelled'">!</span>
+          <span *ngIf="state === 'open' || state === 'refunded'">&#8377;</span>
+        </div>
+
+        <h2>{{ headline }}</h2>
+
+        <!-- Paid -->
+        <ng-container *ngIf="state === 'paid'">
+          <p class="lead-line">Thank you. Your payment has been received and recorded against your booking.</p>
+        </ng-container>
+
+        <!-- Not paid yet -->
+        <ng-container *ngIf="state === 'open'">
+          <p *ngIf="paymentsEnabled; else requestSaved">Your booking request is saved. Your seat is confirmed once the payment is received.</p>
+          <ng-template #requestSaved>
+            <p>Your booking request is saved. Our team will contact you to confirm availability and the final price.</p>
+          </ng-template>
+        </ng-container>
+
+        <ng-container *ngIf="state === 'confirming'">
+          <p>Your bank has approved the payment and we are waiting for the final confirmation. This page updates by itself.</p>
+        </ng-container>
+
+        <ng-container *ngIf="state === 'failed'">
+          <p class="error-line" *ngIf="failureReason">Reason from the bank: {{ failureReason }}</p>
+          <p *ngIf="paymentsEnabled">Your booking is still saved, so you can try again without entering your details again.</p>
+          <p *ngIf="!paymentsEnabled">Your booking request is saved. Our team will contact you to arrange payment.</p>
+        </ng-container>
+
+        <ng-container *ngIf="state === 'refunded'">
+          <p>We have refunded {{ refundedTotal | inr }} to your original payment method. It can take a few working days to show on your statement.</p>
+        </ng-container>
+
+        <ng-container *ngIf="state === 'cancelled'">
+          <p>This booking has been cancelled. Please contact us if you have questions.</p>
+        </ng-container>
+
+        <dl>
+          <div><dt>Booking reference</dt><dd>{{ b.reference }}</dd></div>
+          <div><dt>Package</dt><dd>{{ b.destinationName || '-' }}</dd></div>
+          <div><dt>Travel date</dt><dd>{{ b.travelDate ? (b.travelDate | date:'d MMMM yyyy') : 'To be confirmed' }}</dd></div>
+          <div><dt>Travellers</dt><dd>{{ b.travelers }}</dd></div>
+          <div *ngIf="b.totalAmount !== null"><dt>Total</dt><dd>{{ b.totalAmount | inr }}</dd></div>
+          <div *ngIf="state === 'paid'"><dt>Amount paid</dt><dd>{{ b.amountPaid | inr }}</dd></div>
+          <div *ngIf="state === 'paid' && paidPaymentId"><dt>Payment ID</dt><dd>{{ paidPaymentId }}</dd></div>
+        </dl>
+
+        <div class="status-actions">
+          <button class="btn btn-gold" type="button" (click)="retryPayment()" *ngIf="paymentsEnabled && (state === 'open' || state === 'failed')" [disabled]="paying">
+            {{ paying ? 'Opening secure payment...' : (state === 'failed' ? 'Try payment again' : 'Pay now') }}
+          </button>
+          <button class="btn btn-outline" type="button" (click)="refresh()" *ngIf="state === 'confirming' || state === 'open'" [disabled]="loading">
+            Check again
+          </button>
+          <a class="btn btn-outline" routerLink="/tours">Browse more tours</a>
+          <a class="btn btn-outline" routerLink="/contact">Need help?</a>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</section>

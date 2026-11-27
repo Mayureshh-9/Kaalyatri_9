@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import case, event, func, select
@@ -11,6 +12,11 @@ db = SQLAlchemy()
 TOUR_TYPES = ("domestic", "international")
 AVAILABILITY_STATES = ("available", "on_request", "sold_out")
 BOOKING_STATUSES = ("pending", "contacted", "confirmed", "completed", "cancelled")
+# Online payments use paid/failed/created/refunded. Older offline records use Completed or Received.
+PAYMENT_STATUSES = ("unpaid", "pending", "paid", "failed", "refunded")
+MONEY_RECEIVED = ("paid", "Completed", "Received")
+# A refunded payment was still money received, so it still counts towards the booking.
+RECEIVED_STATUSES = MONEY_RECEIVED + ("refunded",)
 ENQUIRY_STATUSES = ("new", "in_progress", "resolved", "closed")
 USER_ROLES = ("admin", "editor", "sales")
 
@@ -222,14 +228,29 @@ class Booking(db.Model):
     children = db.Column(db.Integer, nullable=False, default=0)
     admin_notes = db.Column(db.Text)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Online payment. The amount is worked out on the server when the booking is made.
+    total_amount = db.Column(db.Numeric(12, 2))
+    payment_status = db.Column(db.String(20), nullable=False, default="unpaid", index=True)
+    # Set by the browser when the visitor starts a booking, so a double click cannot create two bookings.
+    client_request_id = db.Column(db.String(64), unique=True, nullable=True)
 
     destination = db.relationship("Destination", backref="bookings")
     departure = db.relationship("PackageDeparture", backref="bookings")
+
+    def amount_paid(self):
+        return sum(
+            (p.amount - (p.refunded_amount or Decimal("0")) for p in self.payments if p.status in RECEIVED_STATUSES),
+            Decimal("0"),
+        )
 
     def to_dict(self):
         return {
             "id": self.id,
             "reference": self.reference,
+            "totalAmount": float(self.total_amount) if self.total_amount is not None else None,
+            "paymentStatus": self.payment_status,
+            "amountPaid": float(self.amount_paid()),
+            "payments": [p.to_dict() for p in sorted(self.payments, key=lambda p: p.id)],
             "departureId": self.departure_id,
             "adults": self.adults if self.adults is not None else self.travelers,
             "children": self.children or 0,
@@ -415,6 +436,16 @@ class Payment(db.Model):
     transaction_id = db.Column(db.String(100), nullable=False)
     payment_method = db.Column(db.String(50), default="Offline")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    # Razorpay. Offline records leave these empty.
+    currency = db.Column(db.String(3), nullable=False, default="INR")
+    razorpay_order_id = db.Column(db.String(64), unique=True, nullable=True)
+    razorpay_payment_id = db.Column(db.String(64), unique=True, nullable=True)
+    # True only after the signature or the Razorpay API has confirmed the payment.
+    verified = db.Column(db.Boolean, nullable=False, default=False)
+    failure_reason = db.Column(db.String(500))
+    refund_id = db.Column(db.String(64))
+    refunded_amount = db.Column(db.Numeric(12, 2), nullable=False, default=0)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     booking = db.relationship("Booking", backref="payments")
 
@@ -423,11 +454,29 @@ class Payment(db.Model):
             "id": self.id,
             "booking_id": self.booking_id,
             "amount": float(self.amount),
+            "currency": self.currency,
             "status": self.status,
             "transaction_id": self.transaction_id,
             "payment_method": self.payment_method,
+            "razorpayOrderId": self.razorpay_order_id,
+            "razorpayPaymentId": self.razorpay_payment_id,
+            "verified": self.verified,
+            "failureReason": self.failure_reason,
+            "refundId": self.refund_id,
+            "refundedAmount": float(self.refunded_amount or 0),
             "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+class PaymentEvent(db.Model):
+    """Every webhook we accept, once. Razorpay can deliver the same event more than once."""
+    __tablename__ = "payment_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_key = db.Column(db.String(128), unique=True, nullable=False)
+    event_type = db.Column(db.String(60), nullable=False)
+    received_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class TourCategory(db.Model):
     __tablename__ = "tour_categories"

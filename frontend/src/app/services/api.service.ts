@@ -6,6 +6,8 @@ import {
   ApiResponse,
   BookingPayload,
   BookingReceipt,
+  BookingStatus,
+  PaymentCheckout,
   ContactPayload,
   HomeData,
   PolicyPage,
@@ -66,6 +68,23 @@ export class ApiService {
 
   createBooking(payload: BookingPayload): Observable<ApiResponse<BookingReceipt>> {
     return this.http.post<ApiResponse<BookingReceipt>>(`${this.base}/bookings`, payload);
+  }
+
+  startCheckout(payload: BookingPayload & { clientRequestId: string }): Observable<ApiResponse<PaymentCheckout>> {
+    return this.http.post<ApiResponse<PaymentCheckout>>(`${this.base}/checkout/bookings`, payload);
+  }
+
+  retryPayment(reference: string, email: string): Observable<ApiResponse<PaymentCheckout>> {
+    return this.http.post<ApiResponse<PaymentCheckout>>(`${this.base}/bookings/${encodeURIComponent(reference)}/payment-order`, { email });
+  }
+
+  bookingStatus(reference: string, email: string): Observable<ApiResponse<BookingStatus>> {
+    // POST keeps the email out of server access logs.
+    return this.http.post<ApiResponse<BookingStatus>>(`${this.base}/bookings/${encodeURIComponent(reference)}/status`, { email });
+  }
+
+  verifyPayment(body: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }): Observable<ApiResponse<BookingStatus>> {
+    return this.http.post<ApiResponse<BookingStatus>>(`${this.base}/payments/verify`, body);
   }
 
   subscribeNewsletter(email: string): Observable<ApiResponse> {

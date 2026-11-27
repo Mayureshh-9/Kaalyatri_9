@@ -4,7 +4,7 @@
 
 .converter-page {
   min-height: 100vh;
-  background: var(--bg-0, #07060a);
+  background: var(--bg-0, #080808);
   color: var(--text, #f6efe0);
   font-family: var(--font-body, 'Inter', sans-serif);
   display: flex;
@@ -36,7 +36,7 @@
   }
   &.info {
     background: #1e293b;
-    color: #f5c542;
+    color: #C9A45C;
     border: 1px solid rgba(245, 197, 66, 0.4);
   }
 }
@@ -74,7 +74,7 @@
       padding: 8px 16px;
       border-radius: 8px;
       background: rgba(255, 215, 130, 0.08);
-      color: var(--gold, #f5c542);
+      color: var(--gold, #C9A45C);
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
@@ -103,7 +103,7 @@
         color: #fff;
       }
       .text-gold {
-        color: var(--gold, #f5c542);
+        color: var(--gold, #C9A45C);
       }
       .subtitle {
         margin: 2px 0 0;
@@ -139,7 +139,7 @@
 
         &.active {
           background: linear-gradient(135deg, rgba(245, 197, 66, 0.25), rgba(184, 134, 11, 0.25));
-          color: var(--gold, #f5c542);
+          color: var(--gold, #C9A45C);
           border: 1px solid rgba(245, 197, 66, 0.4);
         }
         &:hover:not(.active) {
@@ -149,8 +149,8 @@
     }
 
     .btn-primary-gold {
-      background: linear-gradient(135deg, #b8860b, #f5c542);
-      color: #07060a;
+      background: linear-gradient(135deg, #b8860b, #C9A45C);
+      color: #080808;
       border: none;
       padding: 9px 20px;
       border-radius: 9px;
@@ -220,8 +220,8 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: var(--gold, #f5c542);
-        color: #07060a;
+        background: var(--gold, #C9A45C);
+        color: #080808;
         font-size: 12px;
         font-weight: 800;
       }
@@ -246,7 +246,7 @@
       cursor: pointer;
 
       &:hover, &.dragging {
-        border-color: var(--gold, #f5c542);
+        border-color: var(--gold, #C9A45C);
         background: rgba(245, 197, 66, 0.05);
       }
       &.has-file {
@@ -291,7 +291,7 @@
 
         .btn-browse {
           background: rgba(245, 197, 66, 0.15);
-          color: var(--gold, #f5c542);
+          color: var(--gold, #C9A45C);
           border: 1px solid rgba(245, 197, 66, 0.35);
           padding: 6px 14px;
           border-radius: 8px;
@@ -321,7 +321,7 @@
           width: 32px;
           height: 32px;
           border: 3px solid rgba(245, 197, 66, 0.2);
-          border-top-color: var(--gold, #f5c542);
+          border-top-color: var(--gold, #C9A45C);
           border-radius: 50%;
           animation: spin 0.8s linear infinite;
           margin: 0 auto 12px;
@@ -330,7 +330,7 @@
           margin: 0;
           font-size: 13px;
           font-weight: 600;
-          color: var(--gold, #f5c542);
+          color: var(--gold, #C9A45C);
         }
         small {
           font-size: 11px;
@@ -368,8 +368,8 @@
 
           &:hover {
             background: rgba(245, 197, 66, 0.16);
-            border-color: var(--gold, #f5c542);
-            color: var(--gold, #f5c542);
+            border-color: var(--gold, #C9A45C);
+            color: var(--gold, #C9A45C);
           }
         }
       }
@@ -405,14 +405,14 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: var(--gold, #f5c542);
-        color: #07060a;
+        background: var(--gold, #C9A45C);
+        color: #080808;
         font-size: 12px;
         font-weight: 800;
       }
       .days-count {
         font-size: 12px;
-        color: var(--gold, #f5c542);
+        color: var(--gold, #C9A45C);
         font-weight: 700;
       }
     }
@@ -452,7 +452,7 @@
 
       &:focus {
         outline: none;
-        border-color: var(--gold, #f5c542);
+        border-color: var(--gold, #C9A45C);
         box-shadow: 0 0 10px rgba(245, 197, 66, 0.15);
       }
       &.mini {
@@ -475,7 +475,7 @@
 
       &:focus {
         outline: none;
-        border-color: var(--gold, #f5c542);
+        border-color: var(--gold, #C9A45C);
       }
     }
 
@@ -495,12 +495,12 @@
         margin: 0;
         font-size: 13px;
         font-weight: 700;
-        color: var(--gold, #f5c542);
+        color: var(--gold, #C9A45C);
       }
 
       .btn-add-mini {
         background: rgba(245, 197, 66, 0.15);
-        color: var(--gold, #f5c542);
+        color: var(--gold, #C9A45C);
         border: 1px solid rgba(245, 197, 66, 0.3);
         padding: 3px 8px;
         border-radius: 6px;
@@ -530,8 +530,8 @@
         gap: 8px;
 
         .day-tag {
-          background: linear-gradient(135deg, #b8860b, #f5c542);
-          color: #07060a;
+          background: linear-gradient(135deg, #b8860b, #C9A45C);
+          color: #080808;
           font-size: 11px;
           font-weight: 800;
           padding: 3px 8px;
@@ -576,7 +576,7 @@
         .btn-add-act {
           background: transparent;
           border: none;
-          color: var(--gold, #f5c542);
+          color: var(--gold, #C9A45C);
           font-size: 11px;
           font-weight: 600;
           cursor: pointer;
@@ -594,7 +594,7 @@
 
       .bullet-check { color: #4ade80; font-weight: bold; }
       .bullet-cross { color: #f87171; font-weight: bold; }
-      .bullet-dot { color: var(--gold, #f5c542); font-weight: bold; }
+      .bullet-dot { color: var(--gold, #C9A45C); font-weight: bold; }
       .btn-del-act {
         background: transparent;
         border: none;
@@ -693,8 +693,8 @@
 
         &.active {
           background: linear-gradient(135deg, rgba(245, 197, 66, 0.3), rgba(184, 134, 11, 0.3));
-          border-color: var(--gold, #f5c542);
-          color: var(--gold, #f5c542);
+          border-color: var(--gold, #C9A45C);
+          color: var(--gold, #C9A45C);
           box-shadow: 0 0 10px rgba(245, 197, 66, 0.2);
         }
       }
@@ -721,8 +721,8 @@
       }
 
       .btn-tool-gold {
-        background: linear-gradient(135deg, #b8860b, #f5c542);
-        color: #07060a;
+        background: linear-gradient(135deg, #b8860b, #C9A45C);
+        color: #080808;
         border: none;
         padding: 6px 16px;
         border-radius: 8px;
@@ -797,31 +797,31 @@
   &.theme-royal-gold {
     background: radial-gradient(circle at 10% 10%, rgba(245, 197, 66, 0.08) 0%, transparent 50%),
                 radial-gradient(circle at 90% 90%, rgba(184, 134, 11, 0.06) 0%, transparent 50%),
-                #0c0a12;
+                #111111;
     color: #f6efe0;
     border: 1px solid rgba(245, 197, 66, 0.25);
 
     .ky-brand-name { color: #ffffff; }
-    .ky-gold-accent { color: #f5c542; }
+    .ky-gold-accent { color: #C9A45C; }
     .ky-tagline { color: #c5b78f; }
-    .ky-badge-auth { background: rgba(245, 197, 66, 0.12); color: #f5c542; border: 1px solid rgba(245, 197, 66, 0.3); }
+    .ky-badge-auth { background: rgba(245, 197, 66, 0.12); color: #C9A45C; border: 1px solid rgba(245, 197, 66, 0.3); }
     .meta-val { color: #ffffff; }
     .ky-tour-title { color: #ffffff; }
     .ky-tour-subtitle { color: #c5b78f; }
-    .ky-route-ribbon { background: rgba(245, 197, 66, 0.08); border: 1px solid rgba(245, 197, 66, 0.22); color: #f5c542; }
+    .ky-route-ribbon { background: rgba(245, 197, 66, 0.08); border: 1px solid rgba(245, 197, 66, 0.22); color: #C9A45C; }
     .ky-specs-strip { background: rgba(255, 215, 130, 0.04); border: 1px solid rgba(245, 197, 66, 0.15); }
     .spec-label { color: #8a7d5d; }
     .spec-val { color: #ffffff; }
-    .gold-price { color: #f5c542; font-weight: 800; }
+    .gold-price { color: #C9A45C; font-weight: 800; }
     .ky-day-card { background: rgba(255, 215, 130, 0.04); border: 1px solid rgba(245, 197, 66, 0.18); color: #f6efe0; }
     .day-title-text { color: #ffffff; }
     .day-description-text { color: #e2d9c2; }
-    .act-tag { background: rgba(245, 197, 66, 0.1); color: #ffd966; border: 1px solid rgba(245, 197, 66, 0.2); }
+    .act-tag { background: rgba(245, 197, 66, 0.1); color: #D4B477; border: 1px solid rgba(245, 197, 66, 0.2); }
     .day-footer-strip { border-top: 1px solid rgba(255, 215, 130, 0.1); }
     .inclusions-card { background: rgba(34, 197, 94, 0.04); border: 1px solid rgba(74, 222, 128, 0.25); }
     .exclusions-card { background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(248, 113, 113, 0.25); }
     .advisory-box { background: rgba(245, 197, 66, 0.04); border: 1px solid rgba(245, 197, 66, 0.2); }
-    .official-seal { border: 2px solid #b8860b; color: #f5c542; }
+    .official-seal { border: 2px solid #b8860b; color: #C9A45C; }
   }
 
   /* Theme 2: Imperial Parchment (Print & Light Proposal Mode) */
@@ -861,16 +861,16 @@
     background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 60%),
                 radial-gradient(circle at 80% 80%, rgba(245, 197, 66, 0.08) 0%, transparent 60%),
                 #080b18;
-    color: #e2e8f0;
+    color: #E5E2DC;
     border: 1px solid rgba(56, 189, 248, 0.3);
 
     .ky-brand-name { color: #ffffff; }
     .ky-gold-accent { color: #38bdf8; }
-    .ky-tagline { color: #94a3b8; }
+    .ky-tagline { color: #A3A3A3; }
     .ky-badge-auth { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
     .meta-val { color: #ffffff; }
     .ky-tour-title { color: #ffffff; }
-    .ky-tour-subtitle { color: #94a3b8; }
+    .ky-tour-subtitle { color: #A3A3A3; }
     .ky-route-ribbon { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); color: #38bdf8; }
     .ky-specs-strip { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(56, 189, 248, 0.2); }
     .gold-price { color: #38bdf8; font-weight: 800; }
@@ -974,13 +974,13 @@
       right: 0;
       top: 50%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, #b8860b 30%, #f5c542 50%, #b8860b 70%, transparent);
+      background: linear-gradient(90deg, transparent, #b8860b 30%, #C9A45C 50%, #b8860b 70%, transparent);
     }
     .ky-ornament {
       position: relative;
       background: inherit;
       padding: 0 14px;
-      color: #f5c542;
+      color: #C9A45C;
       font-size: 12px;
       letter-spacing: 3px;
     }
@@ -1005,8 +1005,8 @@
         border-radius: 20px;
       }
       .ky-badge-duration {
-        background: linear-gradient(135deg, #b8860b, #f5c542);
-        color: #07060a;
+        background: linear-gradient(135deg, #b8860b, #C9A45C);
+        color: #080808;
       }
       .ky-badge-era {
         background: rgba(255, 215, 130, 0.1);
@@ -1132,7 +1132,7 @@
         top: 10px;
         bottom: 10px;
         width: 2px;
-        background: linear-gradient(180deg, #f5c542 0%, #b8860b 50%, rgba(184, 134, 11, 0.2) 100%);
+        background: linear-gradient(180deg, #C9A45C 0%, #b8860b 50%, rgba(184, 134, 11, 0.2) 100%);
       }
 
       .ky-timeline-node {
@@ -1148,7 +1148,7 @@
           width: 30px;
           height: 30px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #b8860b, #f5c542);
+          background: linear-gradient(135deg, #b8860b, #C9A45C);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -1157,7 +1157,7 @@
           .marker-number {
             font-size: 12px;
             font-weight: 900;
-            color: #07060a;
+            color: #080808;
           }
         }
 
@@ -1176,8 +1176,8 @@
               font-weight: 800;
               padding: 3px 10px;
               border-radius: 6px;
-              background: linear-gradient(135deg, #b8860b, #f5c542);
-              color: #07060a;
+              background: linear-gradient(135deg, #b8860b, #C9A45C);
+              color: #080808;
               letter-spacing: 0.5px;
             }
             .day-title-text {
@@ -1309,7 +1309,7 @@
           font-size: 12px;
           line-height: 1.5;
 
-          .point-icon { color: #f5c542; font-size: 10px; margin-top: 2px; }
+          .point-icon { color: #C9A45C; font-size: 10px; margin-top: 2px; }
         }
       }
     }

@@ -7,6 +7,7 @@ import { RevealDirective } from '../components/reveal.directive';
 import { IconComponent } from '../components/icon/icon.component';
 import { SelectComponent } from '../components/select/select.component';
 import { CountUpDirective } from '../components/count-up.directive';
+import { CoverflowCarouselComponent } from '../components/coverflow-carousel/coverflow-carousel.component';
 import { TourCardComponent } from '../components/tour-card/tour-card.component';
 import { RegionCardComponent } from '../components/region-card/region-card.component';
 import { GalleryComponent } from '../components/gallery/gallery.component';
@@ -19,6 +20,7 @@ const SHARED = [
   IconComponent,
   SelectComponent,
   CountUpDirective,
+  CoverflowCarouselComponent,
   TourCardComponent,
   RegionCardComponent,
   GalleryComponent,

@@ -1005,6 +1005,55 @@
 
     <!-- Tab 8: Bookings Master -->
     <section class="tab-pane" *ngIf="activeTab === 'bookings'">
+      <div class="payments-panel">
+        <div class="payments-head">
+          <div>
+            <h3>Online payments</h3>
+            <p>Every Razorpay payment attempt, newest first. Attempts the customer did not finish stay here as Not completed.</p>
+          </div>
+          <select class="payments-filter" aria-label="Payment status" [ngModel]="paymentFilter" (ngModelChange)="setPaymentFilter($event)">
+            <option value="all">All payments</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Not completed</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+        <div class="spinner-wrap" *ngIf="paymentsLoading"><div class="spinner" role="status" aria-label="Loading"></div></div>
+        <p class="empty-state" *ngIf="!paymentsLoading && payments.length === 0">No payments in this view yet.</p>
+        <div class="table-container" *ngIf="payments.length > 0">
+          <table class="payments-table">
+            <thead><tr><th>Booking</th><th>Customer</th><th>Tour</th><th>Amount</th><th>Status</th><th>Razorpay IDs</th><th>Date</th><th>Refund</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let p of payments">
+                <td>{{ p.bookingReference }}</td>
+                <td>{{ p.customerName }}<br /><small>{{ p.email }}</small></td>
+                <td>{{ p.destinationName || '-' }}</td>
+                <td>{{ p.amount | inr }}<small *ngIf="p.refundedAmount > 0"><br />Refunded {{ p.refundedAmount | inr }}</small></td>
+                <td>
+                  <span class="payments-pill" [attr.data-status]="p.status">{{ paymentLabel(p.status) }}</span>
+                  <small class="payments-reason" *ngIf="p.failureReason"><br />{{ p.failureReason }}</small>
+                </td>
+                <td><small>Order: {{ p.razorpayOrderId || '-' }}</small><br /><small>Payment: {{ p.razorpayPaymentId || '-' }}</small></td>
+                <td>{{ p.created_at | date:'d MMM yyyy, h:mm a' }}</td>
+                <td class="payments-actions">
+                  <ng-container *ngIf="isMainAdmin && p.status === 'paid' && refundableAmount(p) > 0">
+                    <ng-container *ngIf="refundingId === p.id; else refundStart">
+                      <input class="payments-amount" type="number" min="0.01" step="0.01" [max]="refundableAmount(p)" [(ngModel)]="refundAmount" aria-label="Refund amount in rupees" />
+                      <button type="button" class="payments-btn danger" (click)="confirmRefund(p)" [disabled]="refunding">{{ refunding ? 'Refunding...' : 'Confirm refund' }}</button>
+                      <button type="button" class="payments-btn" (click)="cancelRefund()" [disabled]="refunding">Cancel</button>
+                    </ng-container>
+                    <ng-template #refundStart>
+                      <button type="button" class="payments-btn" (click)="startRefund(p)">Refund</button>
+                    </ng-template>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <app-admin-crud [config]="bookingsConfig"></app-admin-crud>
     </section>
 

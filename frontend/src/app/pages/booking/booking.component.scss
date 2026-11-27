@@ -11,7 +11,7 @@
 
 .form-card {
   padding: clamp(20px, 3vw, 36px);
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -48,7 +48,7 @@ legend {
   position: sticky;
   top: calc(var(--nav-height) + 20px);
   overflow: hidden;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 
@@ -114,7 +114,7 @@ dl {
   max-width: 640px;
   margin-inline: auto;
   padding: clamp(24px, 4vw, 44px);
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);

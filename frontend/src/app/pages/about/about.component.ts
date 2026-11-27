@@ -11,9 +11,9 @@ import { AboutSettings } from '../../models/destination.model';
     .story p { font-size: 1.1rem; }
     .story p:first-child { color: var(--ink); font-family: var(--font-serif); font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.45; }
     .team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px; }
-    .member { padding: 24px; background: var(--white); border-radius: var(--radius); text-align: center; }
+    .member { padding: 24px; background: var(--surface); border-radius: var(--radius); text-align: center; }
     .member img, .initial { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; object-fit: cover; }
-    .initial { display: grid; place-items: center; background: var(--ink); color: var(--gold-bright); font-family: var(--font-serif); font-size: 2rem; }
+    .initial { display: grid; place-items: center; background: var(--night); color: var(--gold-bright); font-family: var(--font-serif); font-size: 2rem; }
     .member h3 { margin-bottom: 2px; }
     .role { display: block; color: var(--muted); font-size: 0.95rem; }
     .member a { display: block; margin-top: 6px; font-size: 0.94rem; }

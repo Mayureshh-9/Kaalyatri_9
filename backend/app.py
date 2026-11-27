@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 import os
 import re
 
@@ -17,6 +18,7 @@ from catalog import apply_package_filters, catalog, category_rows, public_stats
 from config import KNOWN_WEAK_SECRETS, Config
 from itinerary_parser import extract_text_from_pdf, parse_itinerary_complete
 from models import (
+    PAYMENT_STATUSES,
     db,
     Destination,
     User,
@@ -41,6 +43,8 @@ from models import (
     PackageDeparture,
     USER_ROLES,
 )
+import payment_service
+from payment_service import PaymentError
 from security import admin_required, enforce_admin_policy, get_current_user_from_request
 from site_content import SETTING_KEYS, get_all_settings, get_setting, normalise_setting
 from site_server import site_server
@@ -100,8 +104,10 @@ def _finalise_response(response):
     if response.mimetype == "text/html":
         response.headers.setdefault(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; "
+            "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; "
+            "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; "
+            "frame-src https://api.razorpay.com https://checkout.razorpay.com; "
             "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
         )
 
@@ -389,18 +395,8 @@ def register_routes(app: Flask):
         return jsonify([m.to_dict() for m in items])
 
     # ---------- Booking requests ----------
-    @app.post("/api/bookings")
-    @rate_limit(5, 300)
-    def create_booking():
-        """Records a request for the team to follow up. It never confirms a booking or holds a seat."""
-        data = _json_body()
-        pending_message = (
-            "We have received your booking request. This is not a confirmed booking yet: "
-            "our team will contact you to check availability and share the final price."
-        )
-        if data.get(HONEYPOT_FIELD):
-            return jsonify({"ok": True, "message": pending_message, "data": {"reference": "KY-RECEIVED"}}), 201
-
+    def _validated_booking(data):
+        """Checks a booking request and builds the Booking row. Shared by the request-only and the paid flows."""
         v = Validator(data)
         destination_id = v.integer("destinationId", "Tour", required=True, minimum=1)
         full_name = v.text("fullName", "Full name", required=True, min_len=2, max_len=120)
@@ -460,6 +456,21 @@ def register_routes(app: Flask):
             notes=notes,
             status="pending",
         )
+        return booking, package
+
+    @app.post("/api/bookings")
+    @rate_limit(5, 300)
+    def create_booking():
+        """Records a request for the team to follow up. It never confirms a booking or holds a seat."""
+        data = _json_body()
+        pending_message = (
+            "We have received your booking request. This is not a confirmed booking yet: "
+            "our team will contact you to check availability and share the final price."
+        )
+        if data.get(HONEYPOT_FIELD):
+            return jsonify({"ok": True, "message": pending_message, "data": {"reference": "KY-RECEIVED"}}), 201
+
+        booking, package = _validated_booking(data)
         db.session.add(booking)
         db.session.commit()
 
@@ -475,11 +486,188 @@ def register_routes(app: Flask):
             },
         }), 201
 
+    # ---------- Online payments (Razorpay) ----------
+    def _payment_error(exc):
+        return jsonify({"ok": False, "error": exc.message}), exc.status
+
+    def _require_payments():
+        if not Config.PAYMENTS_ENABLED:
+            raise PaymentError("Online payment is not available right now. Please send a booking request instead.", 503)
+
+    def _booking_for_customer(reference, email):
+        """Customers prove they own a booking with its reference and the email they booked with."""
+        booking = Booking.query.filter_by(reference=(reference or "").strip().upper()).first()
+        if booking is None or not email or booking.email.lower() != str(email).strip().lower():
+            return None
+        return booking
+
+    def _same_request(booking, data):
+        """True if a repeated request matches the booking it would reuse. Otherwise a new request is needed."""
+        try:
+            adults = int(data.get("adults", data.get("travelers")) or 0)
+            children = int(data.get("children") or 0)
+            destination_id = int(data.get("destinationId") or 0)
+            departure_id = int(data["departureId"]) if data.get("departureId") else None
+        except (TypeError, ValueError):
+            return False
+        if booking.destination_id != destination_id or booking.departure_id != departure_id:
+            return False
+        if booking.travelers != adults + children:
+            return False
+        if booking.email.lower() != str(data.get("email") or "").strip().lower():
+            return False
+        return departure_id is not None or booking.travel_date.isoformat() == data.get("travelDate")
+
+    @app.post("/api/checkout/bookings")
+    @rate_limit(5, 300)
+    def start_checkout():
+        """Creates the booking as awaiting payment and returns a Razorpay order for its exact amount."""
+        data = _json_body()
+        try:
+            _require_payments()
+        except PaymentError as exc:
+            return _payment_error(exc)
+        if data.get(HONEYPOT_FIELD):
+            return jsonify({"ok": True, "message": "Payment started.", "data": {"reference": "KY-RECEIVED"}}), 201
+
+        client_request_id = str(data.get("clientRequestId") or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9-]{16,64}", client_request_id):
+            return jsonify({"ok": False, "error": "Please reload the page and try again.", "fields": {}}), 400
+
+        # A repeated click or a dropped connection returns the same booking, never a second one.
+        booking = Booking.query.filter_by(client_request_id=client_request_id).first()
+        if booking is not None:
+            if not _same_request(booking, data):
+                return jsonify({"ok": False, "error": "Your details have changed since this request was started. Please start a new booking request."}), 409
+        else:
+            booking, package = _validated_booking(data)
+            booking.client_request_id = client_request_id
+            try:
+                departure = db.session.get(PackageDeparture, booking.departure_id) if booking.departure_id else None
+                booking.total_amount = payment_service.expected_total(package, departure, booking.travelers)
+            except PaymentError as exc:
+                return _payment_error(exc)
+            db.session.add(booking)
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                booking = Booking.query.filter_by(client_request_id=client_request_id).first()
+                if booking is None:
+                    raise
+
+        try:
+            payment = payment_service.ensure_order(booking)
+        except PaymentError as exc:
+            return _payment_error(exc)
+        return jsonify({"ok": True, "message": "Payment started.", "data": payment_service.checkout_payload(booking, payment)}), 201
+
+    @app.post("/api/bookings/<reference>/payment-order")
+    @rate_limit(10, 300)
+    def retry_payment(reference):
+        """A new payment attempt on an existing booking. It never creates a second booking."""
+        data = _json_body()
+        booking = _booking_for_customer(reference, data.get("email"))
+        if booking is None:
+            return jsonify({"ok": False, "error": "We could not find a booking with that reference and email."}), 404
+        try:
+            _require_payments()
+            payment = payment_service.ensure_order(booking)
+        except PaymentError as exc:
+            return _payment_error(exc)
+        return jsonify({"ok": True, "message": "Payment started.", "data": payment_service.checkout_payload(booking, payment)})
+
+    @app.post("/api/bookings/<reference>/status")
+    @rate_limit(30, 300)
+    def booking_status(reference):
+        """POST, so the email is not written into server logs with the address."""
+        booking = _booking_for_customer(reference, _json_body().get("email"))
+        if booking is None:
+            return jsonify({"ok": False, "error": "We could not find a booking with that reference and email."}), 404
+        return jsonify({"ok": True, "data": payment_service.booking_status_payload(booking)})
+
+    @app.post("/api/payments/verify")
+    @rate_limit(30, 300)
+    def verify_payment():
+        """Called by the browser after Razorpay Checkout. Only the signature and Razorpay's own record count."""
+        data = _json_body()
+        try:
+            _require_payments()
+            payment = payment_service.verify_checkout(
+                str(data.get("razorpay_order_id") or ""),
+                str(data.get("razorpay_payment_id") or ""),
+                str(data.get("razorpay_signature") or ""),
+            )
+        except PaymentError as exc:
+            if exc.status == 202:
+                return jsonify({"ok": True, "pending": True, "message": exc.message}), 202
+            return _payment_error(exc)
+        return jsonify({"ok": True, "data": payment_service.booking_status_payload(payment.booking)})
+
+    @app.post("/api/payments/webhook")
+    def razorpay_webhook():
+        """Razorpay's server-to-server messages. The signature on the raw body is what proves they are genuine."""
+        body = request.get_data(cache=False)
+        event_key = payment_service.webhook_event_key(request.headers, body)
+        try:
+            result = payment_service.handle_webhook(body, request.headers.get("X-Razorpay-Signature", ""), event_key)
+        except PaymentError as exc:
+            return _payment_error(exc)
+        return jsonify({"ok": True, "result": result})
+
     @app.get("/api/bookings")
     @admin_required
     def list_bookings():
         items = Booking.query.order_by(Booking.created_at.desc()).limit(200).all()
         return jsonify([b.to_dict() for b in items])
+
+    @app.get("/api/admin/payments")
+    @admin_required
+    def admin_list_payments():
+        """Every payment attempt, newest first. Staff use it to track pending and failed transactions."""
+        query = Payment.query.join(Booking, Payment.booking_id == Booking.id)
+        status = request.args.get("status")
+        if status == "pending":
+            query = query.filter(Payment.status == "created")
+        elif status in ("paid", "failed", "refunded"):
+            query = query.filter(Payment.status == status)
+        items = query.order_by(Payment.created_at.desc()).limit(300).all()
+        rows = []
+        for payment in items:
+            row = payment.to_dict()
+            booking = payment.booking
+            row.update({
+                "bookingReference": booking.reference,
+                "customerName": booking.full_name,
+                "email": booking.email,
+                "destinationName": booking.destination.name if booking.destination else None,
+                "travelDate": booking.travel_date.isoformat() if booking.travel_date else None,
+                "bookingPaymentStatus": booking.payment_status,
+            })
+            rows.append(row)
+        return jsonify({"status": 1, "data": rows})
+
+    @app.post("/api/admin/payments/<int:payment_id>/refund")
+    @admin_required
+    def admin_refund_payment(payment_id):
+        """Full or partial refund through Razorpay. Only the main administrator may move money back."""
+        user = get_current_user_from_request()
+        if user.role != "admin":
+            return jsonify({"ok": False, "error": "Only the main administrator can issue refunds."}), 403
+        payment = db.get_or_404(Payment, payment_id)
+        data = _json_body()
+        amount = None
+        if data.get("amount") not in (None, ""):
+            try:
+                amount = Decimal(str(data["amount"]))
+            except InvalidOperation:
+                return jsonify({"ok": False, "error": "Enter the refund amount as a number."}), 400
+        try:
+            _require_payments()
+            payment_service.refund_payment(payment, amount, user.email)
+        except PaymentError as exc:
+            return _payment_error(exc)
+        return jsonify({"ok": True, "message": "Refund started with Razorpay. It shows as refunded once the bank confirms.", "data": payment.booking.to_dict()})
 
     # ---------- Payments ----------
     @app.post("/api/payments")
@@ -1298,6 +1486,9 @@ def register_routes(app: Flask):
         status = request.args.get("status")
         if status and status != "all":
             query = query.filter(Booking.status == status)
+        payment_status = request.args.get("paymentStatus")
+        if payment_status in PAYMENT_STATUSES:
+            query = query.filter(Booking.payment_status == payment_status)
         term = (request.args.get("search") or "").strip()
         if term:
             query = query.filter(or_(*[

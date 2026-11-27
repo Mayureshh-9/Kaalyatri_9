@@ -6,7 +6,7 @@
   align-items: flex-end;
   min-height: clamp(400px, 62vh, 620px);
   padding: 130px 0 clamp(28px, 4vw, 52px);
-  background: var(--ink);
+  background: var(--night);
   color: var(--white);
   overflow: hidden;
 
@@ -75,7 +75,7 @@
     display: grid;
     grid-template-columns: 32px 1fr;
     padding: 16px 18px;
-    background: var(--white);
+    background: var(--surface);
 
     app-icon { grid-row: span 2; margin-top: 3px; color: var(--gold-text); }
     span { color: var(--muted); font-size: 0.875rem; }

@@ -13,7 +13,7 @@ import { RegionSummary } from '../../models/destination.model';
       min-height: 280px;
       overflow: hidden;
       border-radius: var(--radius);
-      background: var(--ink);
+      background: var(--night);
       color: var(--white);
       text-decoration: none;
     }

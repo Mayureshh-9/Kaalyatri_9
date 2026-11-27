@@ -7,6 +7,7 @@ import {
   AdminStatsSummary,
   AdminUser,
   BookingRecord,
+  PaymentRecord,
   ContactRecord,
   Destination,
   GalleryItem,
@@ -311,6 +312,21 @@ export class AdminApiService {
     return this.http.get<AdminApiResponse<BookingRecord[]>>(`${this.baseUrl}/admin/bookings`, {
       headers: this.getHeaders()
     });
+  }
+
+  getPayments(status?: string): Observable<AdminApiResponse<PaymentRecord[]>> {
+    return this.http.get<AdminApiResponse<PaymentRecord[]>>(`${this.baseUrl}/admin/payments`, {
+      headers: this.getHeaders(),
+      params: status ? { status } : {},
+    });
+  }
+
+  refundPayment(id: number, amount: number): Observable<AdminApiResponse<BookingRecord>> {
+    return this.http.post<AdminApiResponse<BookingRecord>>(
+      `${this.baseUrl}/admin/payments/${id}/refund`,
+      { amount },
+      { headers: this.getHeaders() }
+    );
   }
 
   updateBookingStatus(id: number, status: string): Observable<AdminApiResponse<BookingRecord>> {

@@ -46,7 +46,7 @@
       <button type="button" *ngIf="t.gallery.length" (click)="scrollTo('gallery')">Gallery</button>
       <button type="button" (click)="scrollTo('reviews')">Reviews</button>
       <a class="subnav-cta" *ngIf="!isSoldOut" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">
-        <span>{{ pricePerPerson | inr }}</span> Request this tour <app-icon name="arrow-right" size="15"></app-icon>
+        <span>{{ pricePerPerson | inr }}</span> {{ paymentsEnabled ? 'Book and pay' : 'Request this tour' }} <app-icon name="arrow-right" size="15"></app-icon>
       </a>
     </div>
   </nav>
@@ -163,7 +163,7 @@
           </p>
           <p class="note">Our team confirms the final price, which can vary by date and hotel. Children's rates are shared in your quote.</p>
 
-          <a class="btn btn-gold btn-block" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">Request this tour</a>
+          <a class="btn btn-gold btn-block" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">{{ paymentsEnabled ? 'Book and pay' : 'Request this tour' }}</a>
         </ng-container>
 
         <p class="note" *ngIf="isSoldOut">This tour is full at the moment. Ask us about the next available dates or similar tours.</p>
@@ -172,7 +172,8 @@
         <a class="btn btn-whatsapp btn-block ask" *ngIf="whatsappLink" [href]="whatsappLink" target="_blank" rel="noopener">
           <app-icon name="whatsapp" size="19"></app-icon> Chat on WhatsApp
         </a>
-        <p class="note no-payment">No payment is needed to send a request.</p>
+        <p class="note no-payment" *ngIf="!paymentsEnabled">No payment is needed to send a request.</p>
+        <p class="note no-payment" *ngIf="paymentsEnabled">Pay securely online by UPI, card or net banking. Your booking is confirmed once the payment is received.</p>
       </div>
     </aside>
   </div>
@@ -225,7 +226,7 @@
       <small>From</small>
       <strong>{{ t.priceInr | inr }}</strong>
     </div>
-    <a class="btn btn-gold" *ngIf="!isSoldOut; else soldOutBar" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">Request this tour</a>
+    <a class="btn btn-gold" *ngIf="!isSoldOut; else soldOutBar" [routerLink]="['/book', t.slug]" [queryParams]="bookingQuery">{{ paymentsEnabled ? 'Book and pay' : 'Request this tour' }}</a>
     <ng-template #soldOutBar>
       <button type="button" class="btn btn-ink" (click)="scrollTo('enquire')">Ask us</button>
     </ng-template>

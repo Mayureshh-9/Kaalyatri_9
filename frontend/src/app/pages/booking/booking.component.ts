@@ -1,16 +1,31 @@
 import { formatDate } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ApiService } from '../../services/api.service';
+import { PaymentService } from '../../services/payment.service';
 import { SelectOption } from '../../components/select/select.component';
 import { SeoService } from '../../services/seo.service';
 import { SiteService } from '../../services/site.service';
-import { BookingReceipt, Departure, SiteBootstrap, TourCard, TourDetail } from '../../models/destination.model';
+import {
+  BookingPayload,
+  BookingReceipt,
+  Departure,
+  PaymentCheckout,
+  SiteBootstrap,
+  TourCard,
+  TourDetail,
+} from '../../models/destination.model';
 
 const MAX_TRAVELLERS = 20;
 const PHONE_PATTERN = /^\+?[0-9][0-9\-\s()]{6,19}$/;
+
+// Unique per booking attempt. The server uses it so a double click or a dropped connection never makes two bookings.
+function newRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 @Component({
   selector: 'app-booking',
@@ -30,11 +45,14 @@ export class BookingComponent implements OnInit {
   loadFailed = false;
   tourLoading = false;
   submitting = false;
+  payingNow = false;
   errorMessage = '';
   serverErrors: Record<string, string> = {};
   receipt?: BookingReceipt;
   private tourSelectOptions: SelectOption[] = [];
   private departureSelectOptions: SelectOption[] = [];
+  private requestId = newRequestId();
+  private requestKey = '';
 
   constructor(
     private fb: FormBuilder,
@@ -42,6 +60,8 @@ export class BookingComponent implements OnInit {
     private route: ActivatedRoute,
     private seo: SeoService,
     private siteService: SiteService,
+    private payment: PaymentService,
+    private router: Router,
   ) {
     this.form = this.fb.group({
       destinationId: [null, [Validators.required]],
@@ -115,6 +135,10 @@ export class BookingComponent implements OnInit {
     return this.bookableDepartures.find((departure) => departure.id === this.form.value.departureId);
   }
 
+  get paymentsEnabled(): boolean {
+    return !!this.site?.payments?.enabled;
+  }
+
   get travellers(): number {
     return Number(this.form.value.adults || 0) + Number(this.form.value.children || 0);
   }
@@ -179,31 +203,43 @@ export class BookingComponent implements OnInit {
     return '';
   }
 
-  submit(): void {
-    this.errorMessage = '';
-    this.serverErrors = {};
-    this.form.markAllAsTouched();
-
-    const dateMissing = this.needsDate && (!this.form.value.travelDate || this.form.value.travelDate < this.minDate);
-    if (this.form.invalid || dateMissing) {
-      this.errorMessage = 'Please fix the highlighted fields.';
-      return;
+  /** Form submit. With payments on, the Enter key goes to payment; otherwise it sends a request. */
+  onFormSubmit(): void {
+    if (this.paymentsEnabled) {
+      this.payNow();
+    } else {
+      this.submit();
     }
+  }
+
+  /** Creates the booking awaiting payment, then opens Razorpay Checkout for its exact amount from the server. */
+  payNow(): void {
+    if (!this.checkForm()) return;
+    const payload = this.requestPayload();
+    this.payingNow = true;
+    this.api.startCheckout({ ...payload, clientRequestId: this.requestIdFor(payload) }).subscribe({
+      next: (res) => {
+        if (!res.data) {
+          this.payingNow = false;
+          this.errorMessage = 'We could not start the payment. Please try again.';
+          return;
+        }
+        this.openCheckout(res.data);
+      },
+      error: (err) => {
+        this.payingNow = false;
+        this.serverErrors = err?.error?.fields || {};
+        this.errorMessage = err?.error?.error || 'We could not start the payment. Please try again.';
+      },
+    });
+  }
+
+  /** The request-only path, used when online payment is not available or the visitor prefers to pay later. */
+  submit(): void {
+    if (!this.checkForm()) return;
 
     this.submitting = true;
-    const value = this.form.value;
-    this.api.createBooking({
-      destinationId: value.destinationId,
-      departureId: value.departureId || null,
-      travelDate: value.departureId ? null : value.travelDate,
-      adults: value.adults,
-      children: value.children,
-      fullName: value.fullName,
-      email: value.email,
-      phone: value.phone,
-      notes: value.notes,
-      website: value.website,
-    }).subscribe({
+    this.api.createBooking(this.requestPayload()).subscribe({
       next: (res) => {
         this.submitting = false;
         this.receipt = res.data;
@@ -214,6 +250,56 @@ export class BookingComponent implements OnInit {
         this.serverErrors = err?.error?.fields || {};
         this.errorMessage = err?.error?.error || 'We could not send your request. Please try again.';
       },
+    });
+  }
+
+  private checkForm(): boolean {
+    this.errorMessage = '';
+    this.serverErrors = {};
+    this.form.markAllAsTouched();
+
+    const dateMissing = this.needsDate && (!this.form.value.travelDate || this.form.value.travelDate < this.minDate);
+    if (this.form.invalid || dateMissing) {
+      this.errorMessage = 'Please fix the highlighted fields.';
+      return false;
+    }
+    return true;
+  }
+
+  private requestPayload(): BookingPayload {
+    const value = this.form.value;
+    return {
+      destinationId: value.destinationId,
+      departureId: value.departureId || null,
+      travelDate: value.departureId ? null : value.travelDate,
+      adults: value.adults,
+      children: value.children,
+      fullName: value.fullName,
+      email: value.email,
+      phone: value.phone,
+      notes: value.notes,
+      website: value.website,
+    };
+  }
+
+  // Changed details start a new attempt id. Unchanged details (for example, after the window was closed) reuse it.
+  private requestIdFor(payload: BookingPayload): string {
+    const key = JSON.stringify(payload);
+    if (key !== this.requestKey) {
+      this.requestKey = key;
+      this.requestId = newRequestId();
+    }
+    return this.requestId;
+  }
+
+  private openCheckout(checkout: PaymentCheckout): void {
+    this.payment.pay(checkout).then(() => {
+      // The status page shows what the server has confirmed, so the outcome here does not decide anything.
+      this.payingNow = false;
+      this.router.navigate(['/booking/status', checkout.reference], { state: { email: checkout.prefill.email } });
+    }).catch(() => {
+      this.payingNow = false;
+      this.errorMessage = 'The payment window could not open. Please check your connection and try again.';
     });
   }
 

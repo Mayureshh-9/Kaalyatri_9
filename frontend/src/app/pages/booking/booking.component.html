@@ -2,7 +2,8 @@
   <div class="container">
     <span class="eyebrow">Booking request</span>
     <h1>{{ receipt ? 'Request received' : 'Request your tour' }}</h1>
-    <p *ngIf="!receipt">Tell us your dates and who is travelling. There is no payment now, and our team will contact you with availability and the final price.</p>
+    <p *ngIf="!receipt && paymentsEnabled">Tell us your dates and who is travelling, then pay securely online. Your booking is confirmed once the payment is received.</p>
+    <p *ngIf="!receipt && !paymentsEnabled">Tell us your dates and who is travelling. There is no payment now, and our team will contact you with availability and the final price.</p>
   </div>
 </section>
 
@@ -32,7 +33,7 @@
       <div class="alert alert-error" *ngIf="loadFailed" role="alert">We could not load our tours. Please refresh the page, or contact us directly.</div>
 
       <div class="layout" *ngIf="!loading && !loadFailed">
-        <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <form class="form-card" [formGroup]="form" (ngSubmit)="onFormSubmit()" novalidate>
           <div class="alert alert-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
           <div class="honeypot" aria-hidden="true"><label>Leave this empty <input tabindex="-1" autocomplete="off" formControlName="website" /></label></div>
 
@@ -111,13 +112,28 @@
             </div>
           </fieldset>
 
-          <button class="btn btn-gold btn-block submit" type="submit" [disabled]="submitting">
-            {{ submitting ? 'Sending your request...' : 'Send booking request' }}
-          </button>
-          <p class="fine-print">
-            This sends a request to our team. It is not a confirmed booking and does not reserve a seat. See our
-            <a routerLink="/policies/booking-terms">booking terms</a> and <a routerLink="/policies/privacy-policy">privacy policy</a>.
-          </p>
+          <ng-container *ngIf="paymentsEnabled; else requestOnly">
+            <button class="btn btn-gold btn-block submit" type="submit" [disabled]="payingNow || submitting">
+              {{ payingNow ? 'Opening secure payment...' : 'Proceed to payment' }}
+            </button>
+            <p class="fine-print">
+              You pay securely through Razorpay, by UPI, card or net banking. Your booking is confirmed only after the payment is received.
+              See our <a routerLink="/policies/booking-terms">booking terms</a> and <a routerLink="/policies/privacy-policy">privacy policy</a>.
+            </p>
+            <button class="btn btn-outline btn-block" type="button" (click)="submit()" [disabled]="payingNow || submitting">
+              {{ submitting ? 'Sending your request...' : 'Send a request and pay later' }}
+            </button>
+            <p class="fine-print">A request is not a confirmed booking and does not reserve a seat until our team confirms it.</p>
+          </ng-container>
+          <ng-template #requestOnly>
+            <button class="btn btn-gold btn-block submit" type="submit" [disabled]="submitting">
+              {{ submitting ? 'Sending your request...' : 'Send booking request' }}
+            </button>
+            <p class="fine-print">
+              This sends a request to our team. It is not a confirmed booking and does not reserve a seat. See our
+              <a routerLink="/policies/booking-terms">booking terms</a> and <a routerLink="/policies/privacy-policy">privacy policy</a>.
+            </p>
+          </ng-template>
         </form>
 
         <aside class="summary" aria-label="Your selection">

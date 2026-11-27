@@ -1,5 +1,50 @@
 main { display: block; outline: none; }
 
+// Rotating brand watermark behind the whole public site. z-index -1 keeps it under every section and card;
+// only backgrounds that are see-through (the sand and dark bands) let it show. Black drops out under screen blending.
+.site-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: min(96vmin, 960px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 164, 92, 0.14), rgba(201, 164, 92, 0) 62%);
+  }
+
+  img {
+    position: relative;
+    width: min(80vmin, 820px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0.085;
+    mix-blend-mode: screen;
+    will-change: transform;
+    animation: site-watermark-spin 45s linear infinite;
+  }
+
+  @media (max-width: 600px) {
+    img { width: 96vmin; opacity: 0.065; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img { animation: none; }
+  }
+}
+
+@keyframes site-watermark-spin {
+  to { transform: rotate(360deg); }
+}
+
 .whatsapp-fab {
   position: fixed;
   right: 20px;

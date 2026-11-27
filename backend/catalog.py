@@ -216,6 +216,8 @@ def site_bootstrap():
         "settings": get_all_settings(),
         "regions": regions,
         "categories": category_rows(),
+        # The browser only needs to know whether to show "Pay now"; the key itself comes with each order.
+        "payments": {"enabled": Config.PAYMENTS_ENABLED},
     })
 
 

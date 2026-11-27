@@ -176,6 +176,11 @@ MAX_UPLOAD_MB=15
 TRUSTED_PROXIES=1
 RATE_LIMITS_ENABLED=1
 
+# Online payment. Leave these empty until the Razorpay account is set up (see docs/PAYMENTS.md).
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+
 FRONTEND_DIST=/srv/kaalyatri/browser
 UPLOAD_ROOT=/var/lib/kaalyatri/uploads
 MEDIA_CACHE_ROOT=/var/cache/kaalyatri/media

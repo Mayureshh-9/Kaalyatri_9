@@ -72,6 +72,12 @@ class Config:
     # Where /assets files are looked up, in order. A deployed server may only have the built site.
     ASSET_ROOTS = (UPLOAD_ROOT, FRONTEND_ASSETS_ROOT, os.path.join(FRONTEND_DIST, "assets"))
 
+    # Razorpay. Online payment is switched on only when the key pair is set, so the site keeps working without it.
+    RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+    RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+    RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
+    PAYMENTS_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+
     # How many reverse proxies (nginx, a load balancer) sit in front of this app.
     TRUSTED_PROXIES = int(os.environ.get("TRUSTED_PROXIES", "0"))
 

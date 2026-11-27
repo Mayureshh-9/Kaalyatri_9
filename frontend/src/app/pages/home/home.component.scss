@@ -10,7 +10,7 @@
   min-height: 100svh;
   padding-top: calc(var(--nav-height) + 20px);
   padding-bottom: clamp(18px, 3.5vh, 36px);
-  background: var(--ink);
+  background: var(--night);
   color: var(--white);
 }
 
@@ -155,7 +155,7 @@ h1 {
   align-items: stretch;
   margin-top: clamp(14px, 3vh, 28px);
   padding: 10px;
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   color: var(--body);
@@ -261,7 +261,7 @@ h1 {
   max-height: 420px;
   padding: 10px;
   overflow-y: auto;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
@@ -459,7 +459,7 @@ h1 {
   height: 44px;
   margin-bottom: 16px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--night);
   color: var(--gold-bright);
   font-family: var(--font-serif);
   font-size: 1.15rem;
@@ -482,7 +482,7 @@ h1 {
     width: 46px;
     height: 46px;
     padding: 0;
-    background: var(--white);
+    background: var(--surface);
     border: 1.5px solid var(--line);
     border-radius: 50%;
     color: var(--ink);
@@ -499,7 +499,9 @@ h1 {
   padding-bottom: 8px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  // Swipe or drag still works; the bar is hidden.
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 .testimonial {
@@ -511,7 +513,7 @@ h1 {
   flex-direction: column;
   margin: 0;
   padding: clamp(22px, 2.6vw, 32px);
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius);
   scroll-snap-align: start;
 
@@ -585,7 +587,7 @@ h1 {
 
 .enquiry-card {
   padding: clamp(22px, 3vw, 40px);
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 

@@ -7,7 +7,7 @@ import { Review } from '../../models/destination.model';
   selector: 'app-tour-reviews',
   styles: [`
     .list { display: grid; gap: 14px; margin-bottom: 28px; }
-    .review { padding: 18px 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .review { padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
     .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
     .head strong { color: var(--ink); }
     .rating { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-text); font-weight: 600; font-size: 0.92rem; }
@@ -17,8 +17,8 @@ import { Review } from '../../models/destination.model';
     summary { color: var(--ink); font-weight: 600; cursor: pointer; }
     form { margin-top: 16px; }
     .rating-input { display: flex; gap: 6px; }
-    .rating-input button { min-width: 44px; min-height: 44px; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); font-weight: 600; }
-    .rating-input button.active { background: var(--ink); border-color: var(--ink); color: var(--gold-bright); }
+    .rating-input button { min-width: 44px; min-height: 44px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); font-weight: 600; }
+    .rating-input button.active { background: var(--night); border-color: var(--ink); color: var(--gold-bright); }
   `],
   template: `
     <div class="list" *ngIf="reviews.length; else none">

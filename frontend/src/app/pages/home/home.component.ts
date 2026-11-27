@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import { Subject, Subscription, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { ApiService } from '../../services/api.service';
+import { CoverflowSlide } from '../../components/coverflow-carousel/coverflow-carousel.component';
+import { InrPipe } from '../../pipes/format.pipes';
+import { resolveMediaUrl } from '../../pipes/media-url.pipe';
 import { SelectOption } from '../../components/select/select.component';
 import { SeoService } from '../../services/seo.service';
 import { HeroBanner, HomeData, SearchResults, TourCard } from '../../models/destination.model';
@@ -18,6 +21,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   @ViewChild('testimonialTrack') testimonialTrack?: ElementRef<HTMLElement>;
 
   data?: HomeData;
+  /** Built once when the data arrives, so the carousel is not re-rendered on every change check. */
+  packageSlides: CoverflowSlide[] = [];
   loadFailed = false;
 
   slideIndex = 0;
@@ -41,6 +46,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.api.getHome().subscribe({
       next: (data) => {
         this.data = data;
+        this.packageSlides = this.buildPackageSlides(data);
         this.startSlides();
         this.setSeo(data);
       },
@@ -162,6 +168,25 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   toggleFaq(index: number): void {
     this.openFaq = this.openFaq === index ? null : index;
+  }
+
+  openTour(index: number): void {
+    const tour = this.data?.featuredPackages.slice(0, 6)[index];
+    if (tour) this.router.navigate(['/tours', tour.slug]);
+  }
+
+  private buildPackageSlides(data: HomeData): CoverflowSlide[] {
+    const price = new InrPipe();
+    return data.featuredPackages.slice(0, 6).map((tour) => ({
+      src: resolveMediaUrl(tour.imageUrl, undefined, 800),
+      alt: tour.name,
+      title: tour.name,
+      subtitle: tour.regionName || tour.location || '',
+      meta: [
+        { label: 'Duration', value: `${tour.durationDays} ${tour.durationDays === 1 ? 'day' : 'days'}` },
+        { label: 'From', value: `${price.transform(tour.priceInr)} per person` },
+      ],
+    }));
   }
 
   private setSeo(data: HomeData): void {

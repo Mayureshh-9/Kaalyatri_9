@@ -11,6 +11,7 @@ import {
   AdminStatsSummary,
   AdminUser,
   BookingRecord,
+  PaymentRecord,
   ContactRecord,
   Destination,
   GalleryItem,
@@ -120,6 +121,12 @@ export class AdminDashboardComponent implements OnInit {
   categories: TourCategory[] = [];
   gallery: GalleryItem[] = [];
   bookings: BookingRecord[] = [];
+  payments: PaymentRecord[] = [];
+  paymentFilter = 'all';
+  paymentsLoading = false;
+  refundingId: number | null = null;
+  refundAmount = 0;
+  refunding = false;
   contacts: ContactRecord[] = [];
   calls: CallEntry[] = [];
   quotations: Quotation[] = [];
@@ -440,6 +447,7 @@ export class AdminDashboardComponent implements OnInit {
     if (tab === 'categories' && this.categories.length === 0) this.loadCategories();
     if (tab === 'gallery' && this.gallery.length === 0) this.loadGallery();
     if (tab === 'bookings' && this.bookings.length === 0) this.loadBookings();
+    if (tab === 'bookings') this.loadPayments();
     if (tab === 'call-entry') this.loadCalls();
     if (tab === 'quotation') this.loadQuotations();
   }
@@ -1252,6 +1260,69 @@ export class AdminDashboardComponent implements OnInit {
         }
       },
       error: (err) => this.showToast(err.error?.message || 'Conversion failed', 'error')
+    });
+  }
+
+  // ── Payments and refunds ─────────────────────────────────
+  get isMainAdmin(): boolean {
+    return this.currentAdmin?.role === 'admin';
+  }
+
+  loadPayments(): void {
+    this.paymentsLoading = true;
+    this.api.getPayments(this.paymentFilter === 'all' ? undefined : this.paymentFilter).subscribe({
+      next: (res) => {
+        this.paymentsLoading = false;
+        this.payments = res.data || [];
+      },
+      error: () => {
+        this.paymentsLoading = false;
+        this.showToast('Could not load payments. Please refresh the page.', 'error');
+      },
+    });
+  }
+
+  setPaymentFilter(value: string): void {
+    this.paymentFilter = value;
+    this.loadPayments();
+  }
+
+  paymentLabel(status: string): string {
+    return { created: 'Not completed', paid: 'Paid', failed: 'Failed', refunded: 'Refunded' }[status] || status;
+  }
+
+  refundableAmount(payment: PaymentRecord): number {
+    return Number((payment.amount - (payment.refundedAmount || 0)).toFixed(2));
+  }
+
+  startRefund(payment: PaymentRecord): void {
+    this.refundingId = payment.id;
+    this.refundAmount = this.refundableAmount(payment);
+  }
+
+  cancelRefund(): void {
+    this.refundingId = null;
+  }
+
+  confirmRefund(payment: PaymentRecord): void {
+    const refundable = this.refundableAmount(payment);
+    if (!(this.refundAmount > 0) || this.refundAmount > refundable) {
+      this.showToast(`Enter an amount above 0 and up to ${refundable.toFixed(2)}.`, 'error');
+      return;
+    }
+    this.refunding = true;
+    this.api.refundPayment(payment.id, this.refundAmount).subscribe({
+      next: (res) => {
+        this.refunding = false;
+        this.refundingId = null;
+        this.showToast(res.message || 'Refund started.', 'success');
+        this.loadPayments();
+        this.loadBookings();
+      },
+      error: (err) => {
+        this.refunding = false;
+        this.showToast(err?.error?.error || err?.error?.message || 'The refund could not be started.', 'error');
+      },
     });
   }
 

@@ -15,7 +15,7 @@ import { SiteService } from '../../services/site.service';
     .details p { margin: 0; }
     .details .sub { color: var(--muted); font-size: 0.92rem; }
     .pre { white-space: pre-line; }
-    .form-card { padding: clamp(20px, 3vw, 36px); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .form-card { padding: clamp(20px, 3vw, 36px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
     .form-card h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
   `],
   template: `

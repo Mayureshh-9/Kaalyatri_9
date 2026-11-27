@@ -178,6 +178,7 @@ export interface SiteBootstrap {
   };
   regions: { slug: string; name: string; tourType: string; packageCount: number }[];
   categories: TourCategory[];
+  payments?: { enabled: boolean };
 }
 
 export interface HomeData {
@@ -217,6 +218,38 @@ export interface ContactPayload {
   enquiryType?: string;
   destinationId?: number | null;
   website?: string;
+}
+
+// Returned by the server when a payment order is created. The amount is in paise (1 rupee = 100).
+export interface PaymentCheckout {
+  reference: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+  name: string;
+  description: string;
+  prefill: { name: string; email: string; contact: string };
+  paymentStatus: string;
+}
+
+export interface BookingStatus {
+  reference: string;
+  status: string;
+  paymentStatus: string;
+  destinationName: string | null;
+  travelDate: string | null;
+  travelers: number;
+  totalAmount: number | null;
+  amountPaid: number;
+  payments: {
+    amount: number;
+    currency: string;
+    status: string;
+    paymentId: string | null;
+    failureReason: string | null;
+    createdAt: string | null;
+  }[];
 }
 
 export interface BookingPayload {
@@ -419,9 +452,36 @@ export interface AdminUser {
   createdAt?: string;
 }
 
+export interface PaymentRecord {
+  id: number;
+  booking_id: number;
+  bookingReference: string;
+  customerName: string;
+  email: string;
+  destinationName: string | null;
+  travelDate: string | null;
+  bookingPaymentStatus: string;
+  amount: number;
+  currency: string;
+  status: string;
+  transaction_id: string;
+  payment_method: string;
+  razorpayOrderId: string | null;
+  razorpayPaymentId: string | null;
+  verified: boolean;
+  failureReason: string | null;
+  refundId: string | null;
+  refundedAmount: number;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface BookingRecord {
   id: number;
   reference?: string;
+  paymentStatus?: string;
+  totalAmount?: number | null;
+  amountPaid?: number;
   departureId?: number | null;
   adults?: number;
   children?: number;

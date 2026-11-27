@@ -75,6 +75,10 @@ export class TourDetailComponent implements OnInit, OnDestroy {
     return this.tour?.availability === 'sold_out';
   }
 
+  get paymentsEnabled(): boolean {
+    return !!this.site?.payments?.enabled;
+  }
+
   get whatsappLink(): string {
     if (!this.site || !this.tour) return '';
     return this.siteService.whatsappUrl(this.site, `Hello, I would like to know more about the tour: ${this.tour.name}`);

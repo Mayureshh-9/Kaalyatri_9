@@ -2,7 +2,7 @@
 
 .day-jump {
   padding-block: 10px;
-  background: var(--ink);
+  background: var(--night);
   color: var(--on-dark-muted);
 }
 
@@ -36,7 +36,7 @@
   background: var(--ivory);
   scroll-margin-top: calc(var(--nav-height) + 48px);
 
-  &.alt { background: var(--white); }
+  &.alt { background: var(--surface); }
 }
 
 .day-head {

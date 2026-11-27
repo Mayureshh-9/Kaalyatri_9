@@ -1,23 +1,23 @@
 /* The admin panel's original dark theme, scoped so it no longer affects the public website. */
 .admin-host {
-  --bg-0: #07060a;
-  --bg-1: #0c0a12;
-  --bg-2: #14101c;
-  --surface: rgba(255, 215, 130, 0.04);
-  --surface-2: rgba(255, 215, 130, 0.07);
-  --border: rgba(255, 215, 130, 0.12);
-  --border-strong: rgba(255, 215, 130, 0.30);
+  --bg-0: #080808;
+  --bg-1: #111111;
+  --bg-2: #181818;
+  --surface: rgba(201, 164, 92, 0.05);
+  --surface-2: rgba(201, 164, 92, 0.08);
+  --border: rgba(201, 164, 92, 0.16);
+  --border-strong: rgba(201, 164, 92, 0.38);
 
-  --text: #f6efe0;
-  --text-dim: #c5b78f;
-  --text-faint: #8a7d5d;
+  --text: #F5F3EF;
+  --text-dim: #A3A3A3;
+  --text-faint: #7A7A7A;
 
-  --gold: #f5c542;
-  --gold-2: #ffd966;
-  --gold-deep: #b8860b;
-  --bronze: #d4904f;
+  --gold: #C9A45C;
+  --gold-2: #D4B477;
+  --gold-deep: #A8843F;
+  --bronze: #B98A55;
 
-  --gradient-gold: linear-gradient(135deg, #b8860b 0%, #f5c542 35%, #ffe28a 60%, #d4904f 100%);
+  --gradient-gold: linear-gradient(135deg, #b8860b 0%, #C9A45C 35%, #E2C47F 60%, #d4904f 100%);
   --gradient-soft: linear-gradient(135deg, rgba(245, 197, 66, 0.18) 0%, rgba(212, 144, 79, 0.10) 100%);
 
   /* aliases — keep older code paths working with the gold palette */

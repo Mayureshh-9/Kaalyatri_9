@@ -7,6 +7,7 @@ import { RegionDetailComponent } from './pages/region-detail/region-detail.compo
 import { ToursComponent } from './pages/tours/tours.component';
 import { TourDetailComponent } from './pages/tour-detail/tour-detail.component';
 import { BookingComponent } from './pages/booking/booking.component';
+import { PaymentStatusComponent } from './pages/payment-status/payment-status.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PolicyComponent } from './pages/policy/policy.component';
@@ -21,6 +22,7 @@ const routes: Routes = [
   { path: 'tours/:slug', component: TourDetailComponent, data: { overlayHeader: true } },
   { path: 'book', component: BookingComponent },
   { path: 'book/:slug', component: BookingComponent },
+  { path: 'booking/status/:reference', component: PaymentStatusComponent },
   { path: 'about', component: AboutComponent },
   { path: 'contact', component: ContactComponent },
   { path: 'policies/:slug', component: PolicyComponent },

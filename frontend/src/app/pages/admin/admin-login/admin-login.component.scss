@@ -5,7 +5,7 @@
   justify-content: center;
   padding: 30px 20px;
   background: radial-gradient(circle at 50% 20%, rgba(245, 197, 66, 0.08) 0%, rgba(13, 14, 20, 0.98) 70%),
-              linear-gradient(180deg, #090a0f 0%, #0d0f17 100%);
+              linear-gradient(180deg, #080808 0%, #0f0f0f 100%);
   position: relative;
   z-index: 10;
 }
@@ -39,7 +39,7 @@
     margin: 0 auto 16px;
     border-radius: 50%;
     padding: 3px;
-    background: linear-gradient(135deg, #f5c542, #b8860b);
+    background: linear-gradient(135deg, #C9A45C, #b8860b);
     box-shadow: 0 0 24px rgba(245, 197, 66, 0.35);
 
     .brand-img {
@@ -63,7 +63,7 @@
     letter-spacing: 0.5px;
 
     .t-accent {
-      color: #f5c542;
+      color: #C9A45C;
     }
 
     .badge-role {
@@ -74,7 +74,7 @@
       padding: 3px 8px;
       border-radius: 6px;
       background: rgba(245, 197, 66, 0.16);
-      color: #f5c542;
+      color: #C9A45C;
       border: 1px solid rgba(245, 197, 66, 0.3);
     }
   }
@@ -147,7 +147,7 @@
 
       &:focus {
         outline: none;
-        border-color: #f5c542;
+        border-color: #C9A45C;
         box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.15);
         background: rgba(18, 20, 30, 0.95);
       }
@@ -163,7 +163,7 @@
 
 .btn-submit {
   margin-top: 6px;
-  background: linear-gradient(135deg, #f5c542 0%, #d4904f 100%);
+  background: linear-gradient(135deg, #C9A45C 0%, #d4904f 100%);
   color: #0b0c10;
   font-weight: 700;
   font-size: 1rem;
@@ -211,7 +211,7 @@
 
     code {
       font-size: 0.8rem;
-      color: #f5c542;
+      color: #C9A45C;
       font-family: monospace;
     }
   }
@@ -219,7 +219,7 @@
   .btn-demo-fill {
     background: rgba(245, 197, 66, 0.18);
     border: 1px solid rgba(245, 197, 66, 0.4);
-    color: #f5c542;
+    color: #C9A45C;
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 0.78rem;
@@ -229,8 +229,8 @@
     white-space: nowrap;
 
     &:hover {
-      background: #f5c542;
-      color: #0d0f17;
+      background: #C9A45C;
+      color: #0f0f0f;
     }
   }
 }
@@ -248,7 +248,7 @@
     transition: color 0.2s;
 
     &:hover {
-      color: #f5c542;
+      color: #C9A45C;
     }
   }
 }

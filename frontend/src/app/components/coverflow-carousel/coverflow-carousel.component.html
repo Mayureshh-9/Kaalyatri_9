@@ -1,0 +1,57 @@
+<div class="cf" role="region" aria-roledescription="carousel" [attr.aria-label]="label">
+  <div class="cf-stage">
+    <div
+      #frame
+      class="cf-frame"
+      tabindex="0"
+      [style.perspective]="perspectiveLength"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+      (wheel)="onWheel($event)"
+      (keydown)="onKeyDown($event)">
+      <div class="cf-track">
+        <div
+          *ngFor="let slide of slides; let i = index"
+          class="cf-card"
+          role="group"
+          aria-roledescription="slide"
+          [attr.data-index]="i"
+          [attr.aria-label]="(i + 1) + ' of ' + slides.length">
+          <img [src]="slide.src" [alt]="slide.alt" draggable="false" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="showNavigation && slides.length > 1">
+      <button type="button" class="cf-nav prev" aria-label="Previous tour" (click)="nudge(-1)">
+        <app-icon name="chevron-left" size="22"></app-icon>
+      </button>
+      <button type="button" class="cf-nav next" aria-label="Next tour" (click)="nudge(1)">
+        <app-icon name="chevron-right" size="22"></app-icon>
+      </button>
+    </ng-container>
+  </div>
+
+  <div class="cf-caption" *ngIf="showCaption && activeSlide?.title" aria-live="polite">
+    <p class="cf-title">{{ activeSlide?.title }}</p>
+    <p class="cf-subtitle" *ngIf="activeSlide?.subtitle">{{ activeSlide?.subtitle }}</p>
+    <dl class="cf-meta" *ngIf="activeSlide?.meta?.length">
+      <div *ngFor="let row of activeSlide?.meta">
+        <dt>{{ row.label }}</dt>
+        <dd>{{ row.value }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="cf-dots" *ngIf="showPagination && slides.length > 1">
+    <button
+      *ngFor="let slide of slides; let i = index"
+      type="button"
+      [attr.aria-label]="'Go to tour ' + (i + 1)"
+      [attr.aria-current]="i === selected"
+      [class.on]="i === selected"
+      (click)="goTo(i)"></button>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+.status-card {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 40px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: left;
+
+  h2 { margin: 0; }
+  p { margin: 0; }
+  .lead-line { color: var(--ink); }
+  .reference { color: var(--muted); }
+  .error-line { color: #9b2c2c; }
+
+  dl {
+    display: grid;
+    gap: 0;
+    margin: 6px 0 0;
+    border-top: 1px solid var(--line);
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  }
+
+  .status-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ivory);
+    color: var(--gold-text);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  &.state-paid .status-icon { background: #e6f4ea; color: #1e6b34; }
+  &.state-failed .status-icon,
+  &.state-cancelled .status-icon { background: #fbe9e7; color: #9b2c2c; }
+}
+
+.spinner-inline {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner-inline { animation: none; }
+}
+
+@media (max-width: 560px) {
+  .status-card .status-actions .btn { width: 100%; }
+}

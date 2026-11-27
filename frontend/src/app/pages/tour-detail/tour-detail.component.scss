@@ -6,7 +6,7 @@
   align-items: flex-end;
   min-height: clamp(440px, 68vh, 680px);
   padding: 130px 0 clamp(26px, 4vw, 46px);
-  background: var(--ink);
+  background: var(--night);
   color: var(--white);
   overflow: hidden;
 
@@ -57,7 +57,7 @@
   position: sticky;
   top: var(--nav-height);
   z-index: 30;
-  background: var(--white);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
@@ -174,7 +174,7 @@
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
 
   th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -196,7 +196,7 @@
 
 .panel {
   padding: 22px;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -247,9 +247,9 @@
   justify-content: space-between;
   gap: 16px;
   padding: 10px var(--gutter);
-  background: var(--white);
+  background: var(--surface);
   border-top: 1px solid var(--line);
-  box-shadow: 0 -6px 22px rgba(30, 22, 8, 0.1);
+  box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.1);
 
   small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1; }
   strong { color: var(--ink); font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; }

@@ -8,7 +8,7 @@
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  background: var(--white);
+  background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: var(--radius-sm);
   color: var(--ink);
@@ -62,7 +62,7 @@
   margin: 0;
   padding: 6px;
   overflow-y: auto;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);

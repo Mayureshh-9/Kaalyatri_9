@@ -18,6 +18,7 @@ import { RegionDetailComponent } from './pages/region-detail/region-detail.compo
 import { ToursComponent } from './pages/tours/tours.component';
 import { TourDetailComponent } from './pages/tour-detail/tour-detail.component';
 import { BookingComponent } from './pages/booking/booking.component';
+import { PaymentStatusComponent } from './pages/payment-status/payment-status.component';
 import { AboutComponent } from './pages/about/about.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PolicyComponent } from './pages/policy/policy.component';
@@ -36,6 +37,7 @@ import { NotFoundComponent } from './pages/not-found/not-found.component';
     ToursComponent,
     TourDetailComponent,
     BookingComponent,
+    PaymentStatusComponent,
     AboutComponent,
     ContactComponent,
     PolicyComponent,

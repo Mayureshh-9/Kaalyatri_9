@@ -167,9 +167,15 @@
         </div>
         <a class="link-arrow" routerLink="/tours">All tours <app-icon name="arrow-right" size="17"></app-icon></a>
       </div>
-      <div class="card-grid">
-        <app-tour-card *ngFor="let tour of home.featuredPackages.slice(0, 6)" [tour]="tour" appReveal></app-tour-card>
-      </div>
+      <app-coverflow-carousel
+        *ngIf="packageSlides.length"
+        appReveal
+        [slides]="packageSlides"
+        [showCaption]="true"
+        [showNavigation]="true"
+        [showPagination]="true"
+        label="Popular tour packages"
+        (slideSelect)="openTour($event)"></app-coverflow-carousel>
     </div>
   </section>
 
