@@ -4,6 +4,7 @@ import html
 import json
 import os
 import re
+import threading
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, send_file, send_from_directory
 from PIL import Image, ImageOps
@@ -50,6 +51,27 @@ def serve_asset(filename):
     return response
 
 
+_RESIZE_LOCK = threading.Lock()
+EXIF_ORIENTATION = 0x0112
+
+
+def _write_resized(source, cached, width):
+    os.makedirs(os.path.dirname(cached), exist_ok=True)
+    with Image.open(source) as image:
+        # JPEGs can be decoded at 1/2, 1/4 or 1/8 size directly, which cuts memory several times over.
+        # Only the width matters; photos stored sideways have their width in the height.
+        sideways = image.getexif().get(EXIF_ORIENTATION) in (5, 6, 7, 8)
+        image.draft("RGB", (1, width) if sideways else (width, 1))
+        image = ImageOps.exif_transpose(image)
+        if image.width > width:
+            image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
+        if image.mode not in ("RGB", "RGBA"):
+            image = image.convert("RGB")
+        temporary = f"{cached}.{os.getpid()}.{threading.get_ident()}.tmp"
+        image.save(temporary, "WEBP", quality=78, method=4)
+        os.replace(temporary, cached)
+
+
 @site_server.get("/media/assets/<path:filename>")
 def serve_resized(filename):
     """Serves a cached WebP version of a local image at a limited set of widths."""
@@ -64,20 +86,15 @@ def serve_resized(filename):
     key = hashlib.sha256(f"{filename}:{stat.st_mtime_ns}:{stat.st_size}:{width}".encode()).hexdigest()
     cached = os.path.join(Config.MEDIA_CACHE_ROOT, key[:2], f"{key}.webp")
     if not os.path.exists(cached):
-        os.makedirs(os.path.dirname(cached), exist_ok=True)
-        try:
-            with Image.open(source) as image:
-                image = ImageOps.exif_transpose(image)
-                if image.width > width:
-                    image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
-                if image.mode not in ("RGB", "RGBA"):
-                    image = image.convert("RGB")
-                temporary = f"{cached}.{os.getpid()}.tmp"
-                image.save(temporary, "WEBP", quality=78, method=4)
-                os.replace(temporary, cached)
-        except OSError:
-            current_app.logger.exception("Could not resize %s", filename)
-            return send_file(source, max_age=ONE_WEEK)
+        # One resize at a time: a large photo needs tens of MB while it is decoded, and a page asks for
+        # many at once. Small hosts (512 MB on Render) restart when several run together.
+        with _RESIZE_LOCK:
+            if not os.path.exists(cached):  # Another request may have made it while this one waited.
+                try:
+                    _write_resized(source, cached, width)
+                except OSError:
+                    current_app.logger.exception("Could not resize %s", filename)
+                    return send_file(source, max_age=ONE_WEEK)
 
     response = send_file(cached, mimetype="image/webp", max_age=31536000, conditional=True)
     response.headers["Access-Control-Allow-Origin"] = "*"
