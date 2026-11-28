@@ -32,5 +32,11 @@ RUN useradd --create-home --uid 10001 app \
     && chown -R app:app /app/data
 USER app
 
+# Resizes every shipped image now, on the build machine, so visitors never wait for it and a
+# restart keeps the results. The settings are placeholders: this step never touches a database.
+RUN DATABASE_URL=postgresql://build@localhost/unused \
+    SECRET_KEY=build-only-placeholder-not-used-at-runtime-0123456789 \
+    python prewarm_media.py
+
 # Brings the database schema up to date, then starts the web server on Render's $PORT.
 CMD ["sh", "-c", "alembic upgrade head && exec gunicorn -c deploy/gunicorn.render.py app:app"]

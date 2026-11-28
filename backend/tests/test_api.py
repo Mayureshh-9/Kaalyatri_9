@@ -220,6 +220,18 @@ class UploadTests(ApiTestCase):
         from config import Config
         os.remove(os.path.join(Config.UPLOAD_ROOT, *url.split("/")[1:]))
 
+    def test_small_image_is_never_enlarged_and_shares_one_copy(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (300, 150), "green").save(buffer, "JPEG")
+        url = self.upload(buffer.getvalue(), f"pytest-small-{self.run_id}.jpg").get_json()["url"]
+        try:
+            responses = [self.client.get(f"/media/{url}?w={w}") for w in (480, 1600, 1920)]
+            self.assertTrue(all(Image.open(io.BytesIO(r.data)).width == 300 for r in responses))
+            self.assertTrue(all(r.data == responses[0].data for r in responses))
+        finally:
+            from config import Config
+            os.remove(os.path.join(Config.UPLOAD_ROOT, *url.split("/")[1:]))
+
 
 class _FakeR2:
     """In-memory stand-in for the R2 bucket, with the boto3 calls storage.py uses."""

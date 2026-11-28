@@ -55,7 +55,32 @@ _RESIZE_LOCK = threading.Lock()
 EXIF_ORIENTATION = 0x0112
 
 
-def _write_resized(source, cached, width):
+def _round_up(width):
+    """Rounds up to a fixed set of widths, which stops anyone forcing endless resizes."""
+    return next((allowed for allowed in ALLOWED_WIDTHS if allowed >= width), ALLOWED_WIDTHS[-1])
+
+
+def _display_width(source):
+    """Width of the image as shown, reading only the file header."""
+    with Image.open(source) as image:
+        sideways = image.getexif().get(EXIF_ORIENTATION) in (5, 6, 7, 8)
+        return image.height if sideways else image.width
+
+
+def effective_width(source, requested):
+    """The cached width to serve. Images are never enlarged, so a request wider than the
+    original shares one copy instead of storing identical files at every larger width."""
+    return min(_round_up(requested), _round_up(_display_width(source)))
+
+
+def cache_path(filename, source, width):
+    """Where the resized copy of an asset lives. Changes whenever the source file changes."""
+    stat = os.stat(source)
+    key = hashlib.sha256(f"{filename}:{stat.st_mtime_ns}:{stat.st_size}:{width}".encode()).hexdigest()
+    return os.path.join(Config.MEDIA_CACHE_ROOT, key[:2], f"{key}.webp")
+
+
+def write_resized(source, cached, width):
     os.makedirs(os.path.dirname(cached), exist_ok=True)
     with Image.open(source) as image:
         # JPEGs can be decoded at 1/2, 1/4 or 1/8 size directly, which cuts memory several times over.
@@ -78,20 +103,21 @@ def serve_resized(filename):
     _, source = _locate_asset(filename)
     if not source or not filename.lower().endswith(RESIZABLE_SUFFIXES):
         abort(404)
-    # Rounded up to a fixed set of widths, which stops anyone forcing endless resizes.
     requested = request.args.get("w", type=int) or ALLOWED_WIDTHS[-1]
-    width = next((allowed for allowed in ALLOWED_WIDTHS if allowed >= requested), ALLOWED_WIDTHS[-1])
+    try:
+        width = effective_width(source, requested)
+    except OSError:
+        current_app.logger.exception("Could not read %s", filename)
+        return send_file(source, max_age=ONE_WEEK)
 
-    stat = os.stat(source)
-    key = hashlib.sha256(f"{filename}:{stat.st_mtime_ns}:{stat.st_size}:{width}".encode()).hexdigest()
-    cached = os.path.join(Config.MEDIA_CACHE_ROOT, key[:2], f"{key}.webp")
+    cached = cache_path(filename, source, width)
     if not os.path.exists(cached):
         # One resize at a time: a large photo needs tens of MB while it is decoded, and a page asks for
         # many at once. Small hosts (512 MB on Render) restart when several run together.
         with _RESIZE_LOCK:
             if not os.path.exists(cached):  # Another request may have made it while this one waited.
                 try:
-                    _write_resized(source, cached, width)
+                    write_resized(source, cached, width)
                 except OSError:
                     current_app.logger.exception("Could not resize %s", filename)
                     return send_file(source, max_age=ONE_WEEK)
