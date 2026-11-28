@@ -169,6 +169,7 @@
       </div>
       <app-coverflow-carousel
         *ngIf="packageSlides.length"
+        class="popular-carousel"
         appReveal
         [slides]="packageSlides"
         [showCaption]="true"
@@ -176,6 +177,10 @@
         [showPagination]="true"
         label="Popular tour packages"
         (slideSelect)="openTour($event)"></app-coverflow-carousel>
+      <!-- Phones get a 2 x 2 grid instead of the one-at-a-time carousel. -->
+      <div class="card-grid tour-pair-grid popular-grid">
+        <app-tour-card *ngFor="let tour of home.featuredPackages.slice(0, 4)" [tour]="tour"></app-tour-card>
+      </div>
     </div>
   </section>
 
@@ -196,7 +201,7 @@
           {{ category.name }} <span class="chip-count">{{ category.count }}</span>
         </a>
       </div>
-      <div class="card-grid">
+      <div class="card-grid tour-pair-grid">
         <app-tour-card *ngFor="let tour of activeTours.slice(0, 6)" [tour]="tour"></app-tour-card>
       </div>
       <div class="center-action">

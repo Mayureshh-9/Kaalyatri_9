@@ -366,6 +366,24 @@ h1 {
   }
 }
 
+// ---------- Tour grids on phones ----------
+// Two compact cards to a row, four in all, instead of one large card at a time.
+.popular-grid { display: none; }
+
+.tour-pair-grid {
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    > app-tour-card:nth-child(n + 5) { display: none; }
+  }
+}
+
+@media (max-width: 640px) {
+  .popular-carousel { display: none; }
+  .popular-grid { display: grid; }
+}
+
 // ---------- Tours by type ----------
 .type-tabs { display: flex; gap: 8px; }
 
@@ -376,6 +394,19 @@ h1 {
   margin-bottom: clamp(24px, 3vw, 36px);
 
   a { text-decoration: none; }
+
+  // One swipeable row on phones, so the chips do not push the tours down the page.
+  @media (max-width: 640px) {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--gutter) * -1);
+    margin-bottom: 18px;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+
+    a { flex: none; }
+  }
 }
 
 .center-action { margin-top: clamp(28px, 4vw, 44px); text-align: center; }

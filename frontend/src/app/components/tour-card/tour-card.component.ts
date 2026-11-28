@@ -28,13 +28,17 @@ import { TourCard } from '../../models/destination.model';
           <i [class.on]="slide === 0"></i>
           <i *ngFor="let photo of t.previewImages; let i = index" [class.on]="slide === i + 1"></i>
         </span>
+        <!-- Shown only in the compact card, where the meta row has no room for it. -->
+        <span class="days" aria-hidden="true">
+          <app-icon name="clock" size="13"></app-icon>{{ t.durationDays }} {{ t.durationDays === 1 ? 'Day' : 'Days' }}
+        </span>
         <span class="tag" *ngIf="t.availability === 'sold_out'">Sold out</span>
         <span class="tag" *ngIf="t.availability === 'on_request'">On request</span>
       </a>
       <div class="body">
         <p class="meta">
-          <span><app-icon name="pin" size="15"></app-icon>{{ t.regionName || t.location }}</span>
-          <span><app-icon name="clock" size="15"></app-icon>{{ t.durationDays }} {{ t.durationDays === 1 ? 'Day' : 'Days' }}</span>
+          <span class="place"><app-icon name="pin" size="15"></app-icon><span>{{ t.regionName || t.location }}</span></span>
+          <span class="duration"><app-icon name="clock" size="15"></app-icon>{{ t.durationDays }} {{ t.durationDays === 1 ? 'Day' : 'Days' }}</span>
           <span class="rating" *ngIf="t.reviewCount && t.reviewAverage">
             <app-icon name="star" size="15"></app-icon>{{ t.reviewAverage }} ({{ t.reviewCount }})
           </span>
